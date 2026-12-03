@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0F2040"/>
+  <path d="M0 520 C 300 440, 520 600, 820 520 S 1150 470, 1200 500 L1200 630 L0 630 Z" fill="#12294f"/>
+  <path d="M0 560 C 320 490, 560 630, 860 555 S 1140 515, 1200 540 L1200 630 L0 630 Z" fill="#2563EB" opacity="0.35"/>
+  <!-- ToolNest mark (same geometry as favicon.svg, scaled) -->
+  <g transform="translate(110,165) scale(4.6875)">
+    <rect width="64" height="64" rx="14" fill="#ffffff"/>
+    <path d="M18 38c4 8 10 12 14 12s10-4 14-12" stroke="#0F2040" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M22 42c3 4 6 6 10 6s7-2 10-6" stroke="#2563EB" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="32" cy="26" r="7" fill="#0F2040"/>
+    <rect x="29" y="14" width="6" height="10" rx="3" fill="#2563EB" transform="rotate(35 32 19)"/>
+  </g>
+  <text x="460" y="315" font-family="DejaVu Sans, Arial, sans-serif" font-size="110" font-weight="bold" fill="#ffffff">ToolNest</text>
+  <text x="464" y="385" font-family="DejaVu Sans, Arial, sans-serif" font-size="42" fill="#9FB0C6">Simple Tools. Smarter Work.</text>
+  <text x="464" y="445" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" fill="#3B82F6">Free tools &amp; guides — right in your browser</text>
+</svg>

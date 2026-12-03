@@ -1,0 +1,92 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import MainLayout from '../layouts/MainLayout.astro';
+import SearchBar from '../components/SearchBar.astro';
+import GuideCard from '../components/GuideCard.astro';
+import { readingTimeMinutes } from '../lib/dates';
+import CategoryCard from '../components/CategoryCard.astro';
+import ToolCard from '../components/ToolCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { categories } from '../data/categories';
+import { popularTools, recentTools } from '../data/tools';
+import { ShieldCheck, Zap, UserX, Wallet } from 'lucide-astro';
+const popular = popularTools;
+const recent = recentTools.slice(0, 4);
+const faqs = [
+  { q: 'Is ToolNest really free?', a: 'Yes. Every tool on ToolNest is free to use. The site is designed to be supported by advertising in the future, not by charging users or selling data.' },
+  { q: 'Do I need to create an account?', a: 'No. There are no accounts and no sign-up. Open a tool, use it, and download or copy your result.' },
+  { q: 'Are my files uploaded to your servers?', a: 'No. ToolNest tools are designed to process files and text locally in your browser using standard web technology. Your files do not leave your device.' },
+  { q: 'Which devices and browsers work?', a: 'ToolNest is a static website built to work on modern browsers on phones, tablets, laptops and desktops. If a specific format or feature is not supported by your browser, the tool explains that instead of failing silently.' },
+  { q: 'Do the guides and articles cost anything?', a: 'No. All ToolNest guides are free to read, just like the tools. Each guide explains the method step by step and links to the matching tool if you want the shortcut.' },
+  { q: 'How do I suggest a new tool?', a: 'Visit the Contact page. Suggestions for useful everyday tools are welcome and help decide what gets built next.' },
+];
+const faqJsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const featuredGuides: CollectionEntry<'guides'>[] = (await getCollection('guides'))
+  .sort((a: CollectionEntry<'guides'>, b: CollectionEntry<'guides'>) => +b.data.pubDate - +a.data.pubDate)
+  .slice(0, 3);
+---
+<MainLayout title="Free Online Tools" description="Discover free, fast and easy-to-use online tools designed to make your everyday work simpler." path="/">
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  <section class="py-10 text-center">
+    <p class="text-sm font-semibold tracking-wide" style="color:var(--tn-link)">Simple Tools. Smarter Work.</p>
+    <h1 class="mt-3 text-4xl sm:text-5xl font-bold">Everything You Need, All in One Place.</h1>
+    <p class="mx-auto mt-4 max-w-2xl" style="color:var(--tn-muted)">Discover free, fast and easy-to-use online tools designed to make your everyday work simpler.</p>
+    <div class="mt-8"><SearchBar /></div>
+    <p class="mt-3 text-xs" style="color:var(--tn-muted)">Start typing to search by tool name, category or keyword. Press Enter to open the top match.</p>
+  </section>
+
+  <section aria-label="Popular tools" class="py-8">
+    <div class="mb-5 flex items-baseline justify-between gap-4">
+      <h2 class="text-2xl font-bold">Popular Tools</h2>
+      <a href="/tools" class="text-sm font-medium hover:underline underline-offset-4" style="color:var(--tn-link)">View all tools</a>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{popular.map(t => <ToolCard tool={t} />)}</div>
+  </section>
+
+  <section aria-label="Browse by category" class="py-8">
+    <h2 class="text-2xl font-bold mb-5">Browse by Categories</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{categories.map(c => <CategoryCard category={c} />)}</div>
+  </section>
+
+  <section aria-label="Recently added tools" class="py-8">
+    <h2 class="text-2xl font-bold mb-5">Recently Added Tools</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{recent.map(t => <ToolCard tool={t} />)}</div>
+  </section>
+
+  {/* Future ad position: in-content, between sections, away from the hero search and all buttons. Disabled — renders nothing. */}
+  <div class="my-4"><AdSlot placement="homepage-content" format="auto" /></div>
+
+  <section aria-label="Featured guides" class="py-8">
+    <div class="mb-5 flex items-baseline justify-between gap-4">
+      <h2 class="text-2xl font-bold">Featured Guides</h2>
+      <a href="/guides" class="text-sm font-medium hover:underline underline-offset-4" style="color:var(--tn-link)">View all guides</a>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {featuredGuides.map(g => (
+        <GuideCard slug={g.id} title={g.data.title} description={g.data.description} pubDate={g.data.pubDate} readingTime={readingTimeMinutes(g.body ?? '')} tags={g.data.tags} />
+      ))}
+    </div>
+  </section>
+
+  <section aria-label="Why choose ToolNest" class="py-8">
+    <h2 class="text-2xl font-bold mb-5">Why Choose ToolNest</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <article class="rounded-xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><ShieldCheck size={22} /><h3 class="mt-3 font-semibold">Private by design</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">Tools process your files and text locally in your browser. Nothing is uploaded to a server.</p></article>
+      <article class="rounded-xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><Wallet size={22} /><h3 class="mt-3 font-semibold">Free to use</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">Every tool is free, with no premium tier hiding the features you actually need.</p></article>
+      <article class="rounded-xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><UserX size={22} /><h3 class="mt-3 font-semibold">No sign-up</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">No accounts, no passwords, no email required. Open a tool and get your task done.</p></article>
+      <article class="rounded-xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><Zap size={22} /><h3 class="mt-3 font-semibold">Fast and lightweight</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">Static pages with minimal JavaScript, so tools load quickly even on slow connections.</p></article>
+    </div>
+  </section>
+
+  <section aria-label="Frequently asked questions" class="py-8">
+    <h2 class="text-2xl font-bold mb-5">Frequently Asked Questions</h2>
+    <div class="space-y-3">
+      {faqs.map(f => (
+        <details class="rounded-xl border px-5 py-4" style="border-color:var(--tn-border);background:var(--tn-surface)">
+          <summary class="cursor-pointer font-medium">{f.q}</summary>
+          <p class="mt-2 text-sm leading-relaxed" style="color:var(--tn-muted)">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</MainLayout>

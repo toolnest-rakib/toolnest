@@ -1,0 +1,18 @@
+<section class="tn-card" aria-label="Case Converter tool">
+  <label class="tn-label" for="cc-input">Your text</label>
+  <textarea id="cc-input" class="tn-input" rows="8" placeholder="Type or paste your text, then choose a case below."></textarea>
+  <div class="mt-4 flex flex-wrap gap-2" aria-label="Case options">
+    <button id="cc-upper" class="tn-btn">UPPERCASE</button>
+    <button id="cc-lower" class="tn-btn">lowercase</button>
+    <button id="cc-title" class="tn-btn">Title Case</button>
+    <button id="cc-sentence" class="tn-btn">Sentence case</button>
+    <button id="cc-alternating" class="tn-btn">aLtErNaTiNg</button>
+  </div>
+  <div class="mt-3 flex flex-wrap gap-2">
+    <button id="cc-copy" class="tn-btn-secondary">Copy</button>
+    <button id="cc-download" class="tn-btn-secondary">Download .txt</button>
+    <button id="cc-clear" class="tn-btn-secondary">Clear</button>
+  </div>
+  <p class="mt-3 text-sm" style="color:var(--tn-muted)">Title Case capitalises each word but keeps small words such as “the”, “of” and “and” lowercase in the middle of a title.</p>
+</section>
+<script>import { initCaseConverter } from '../../scripts/tools/case-converter'; initCaseConverter();</script>

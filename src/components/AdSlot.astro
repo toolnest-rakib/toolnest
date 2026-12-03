@@ -1,0 +1,24 @@
+---
+import { ADS_ENABLED, ADSENSE_PUBLISHER_ID } from '../lib/ads';
+
+interface Props {
+  /** Where the slot sits, e.g. "homepage-content", "tool-page", "article-page". */
+  placement?: string;
+  /** Ad format hint for when ads are enabled in the future. */
+  format?: string;
+  /** A page may opt out entirely by passing enabled={false} (the default). */
+  enabled?: boolean;
+}
+const { placement = 'default', format = 'auto', enabled = false } = Astro.props;
+
+/**
+ * A slot renders ONLY when every gate is open:
+ *  - the page passed enabled={true},
+ *  - ADS_ENABLED is true in src/lib/ads.ts, and
+ *  - a real ADSENSE_PUBLISHER_ID has been configured after approval.
+ * Today all gates are closed, so this component renders nothing at all —
+ * no placeholder, no fake ad, no empty box.
+ */
+const showSlot = enabled && ADS_ENABLED && ADSENSE_PUBLISHER_ID.trim().length > 0;
+---
+{showSlot ? <div data-ad-slot={placement} data-ad-format={format} aria-hidden="true"></div> : null}

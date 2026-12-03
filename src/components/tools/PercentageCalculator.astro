@@ -1,0 +1,43 @@
+<section class="space-y-5" aria-label="Percentage Calculator tool">
+  <p id="pc-error" class="tn-error" role="alert" hidden></p>
+  <div class="tn-card">
+    <h2 class="font-bold">What is X% of Y?</h2>
+    <div class="mt-3 flex flex-wrap items-end gap-3">
+      <div><label class="tn-label" for="pc-a-x">Percent (X)</label><input id="pc-a-x" type="number" step="any" class="tn-input" placeholder="20" /></div>
+      <div><label class="tn-label" for="pc-a-y">Of (Y)</label><input id="pc-a-y" type="number" step="any" class="tn-input" placeholder="250" /></div>
+      <button id="pc-a-btn" class="tn-btn">Calculate</button>
+    </div>
+    <div id="pc-a-result" class="mt-3" aria-live="polite"></div>
+  </div>
+  <div class="tn-card">
+    <h2 class="font-bold">X is what percent of Y?</h2>
+    <div class="mt-3 flex flex-wrap items-end gap-3">
+      <div><label class="tn-label" for="pc-b-x">Part (X)</label><input id="pc-b-x" type="number" step="any" class="tn-input" placeholder="50" /></div>
+      <div><label class="tn-label" for="pc-b-y">Whole (Y)</label><input id="pc-b-y" type="number" step="any" class="tn-input" placeholder="250" /></div>
+      <button id="pc-b-btn" class="tn-btn">Calculate</button>
+    </div>
+    <div id="pc-b-result" class="mt-3" aria-live="polite"></div>
+  </div>
+  <div class="tn-card">
+    <h2 class="font-bold">Percentage increase / decrease</h2>
+    <div class="mt-3 flex flex-wrap items-end gap-3">
+      <div><label class="tn-label" for="pc-c-from">From</label><input id="pc-c-from" type="number" step="any" class="tn-input" placeholder="100" /></div>
+      <div><label class="tn-label" for="pc-c-to">To</label><input id="pc-c-to" type="number" step="any" class="tn-input" placeholder="125" /></div>
+      <button id="pc-c-btn" class="tn-btn">Calculate</button>
+    </div>
+    <div id="pc-c-result" class="mt-3" aria-live="polite"></div>
+  </div>
+  <div class="tn-card">
+    <h2 class="font-bold">Reverse percentage — find the original value</h2>
+    <p class="mt-1 text-sm" style="color:var(--tn-muted)">Example: a price of 120 after a 20% increase came from an original of 100.</p>
+    <div class="mt-3 flex flex-wrap items-end gap-3">
+      <div><label class="tn-label" for="pc-d-final">Final value</label><input id="pc-d-final" type="number" step="any" class="tn-input" placeholder="120" /></div>
+      <div><label class="tn-label" for="pc-d-p">Percent change</label><input id="pc-d-p" type="number" step="any" class="tn-input" placeholder="20" /></div>
+      <div><label class="tn-label" for="pc-d-kind">Change type</label>
+        <select id="pc-d-kind" class="tn-input"><option value="increase">It was an increase</option><option value="decrease">It was a decrease</option></select></div>
+      <button id="pc-d-btn" class="tn-btn">Calculate</button>
+    </div>
+    <div id="pc-d-result" class="mt-3" aria-live="polite"></div>
+  </div>
+</section>
+<script>import { initPercentageCalculator } from '../../scripts/tools/percentage-calculator'; initPercentageCalculator();</script>

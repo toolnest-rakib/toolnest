@@ -1,0 +1,22 @@
+<section class="tn-card" aria-label="QR Code Generator tool">
+  <label class="tn-label" for="qr-input">Text or URL</label>
+  <textarea id="qr-input" class="tn-input" rows="3" maxlength="2100" placeholder="e.g. https://example.com or any text"></textarea>
+  <p id="qr-error" class="tn-error mt-3" role="alert" hidden></p>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div><label class="tn-label" for="qr-size">Size (download)</label>
+      <select id="qr-size" class="tn-input"><option value="256">256 × 256</option><option value="512" selected>512 × 512</option><option value="1024">1024 × 1024</option></select></div>
+    <div><label class="tn-label" for="qr-level">Error correction</label>
+      <select id="qr-level" class="tn-input"><option value="L">L — low (~7%)</option><option value="M" selected>M — medium (~15%)</option><option value="Q">Q — quartile (~25%)</option><option value="H">H — high (~30%)</option></select></div>
+    <div><label class="tn-label" for="qr-fg">Foreground</label><input id="qr-fg" type="color" value="#000000" class="tn-input h-11 p-1" /></div>
+    <div><label class="tn-label" for="qr-bg">Background</label><input id="qr-bg" type="color" value="#ffffff" class="tn-input h-11 p-1" /></div>
+  </div>
+  <div class="mt-5 grid place-items-center rounded-lg border p-5" style="border-color:var(--tn-border)">
+    <p id="qr-empty" style="color:var(--tn-muted)">Enter text or a URL above and your QR code will appear here.</p>
+    <canvas id="qr-canvas" hidden aria-label="Generated QR code preview"></canvas>
+  </div>
+  <div class="mt-4 flex flex-wrap gap-2">
+    <button id="qr-download-png" class="tn-btn">Download PNG</button>
+    <button id="qr-download-svg" class="tn-btn-secondary">Download SVG</button>
+  </div>
+</section>
+<script>import { initQrGenerator } from '../../scripts/tools/qr-code-generator'; initQrGenerator();</script>

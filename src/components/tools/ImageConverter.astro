@@ -1,0 +1,30 @@
+---
+import { Upload } from 'lucide-astro';
+---
+<section class="tn-card" aria-label="Image Converter tool">
+  <div id="iv-drop" class="tn-drop" role="button" tabindex="0" aria-label="Choose or drop an image to convert">
+    <Upload size={26} className="mx-auto" />
+    <p class="mt-2 font-medium">Drop an image here, or click to choose one</p>
+    <p class="text-sm" style="color:var(--tn-muted)">Inputs: JPEG, PNG, WebP, GIF, BMP · Maximum 20 MB</p>
+  </div>
+  <input id="iv-file" type="file" aria-label="Choose an image to convert" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden />
+  <p id="iv-error" class="tn-error mt-4" role="alert" hidden></p>
+  <div class="mt-4 space-y-1 text-sm" style="color:var(--tn-muted)">
+    <p>Good to know: an animated GIF is converted using its first frame only. JPEG does not support transparency, so transparent areas are filled with white. BMP can only be read, not written, by web browsers.</p>
+  </div>
+  <div id="iv-panel" hidden class="mt-5">
+    <img id="iv-preview" alt="Preview of your image" class="max-h-72 w-auto rounded-lg border" style="border-color:var(--tn-border)" />
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="tn-label" for="iv-format">Convert to</label>
+        <select id="iv-format" class="tn-input"><option value="image/webp">WebP</option><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option></select>
+      </div>
+      <dl class="grid grid-cols-2 gap-3">
+        <div class="tn-stat"><dt>Original</dt><dd id="iv-original-size">—</dd></div>
+        <div class="tn-stat"><dt>Converted</dt><dd id="iv-result-size">—</dd></div>
+      </dl>
+    </div>
+    <button id="iv-download" class="tn-btn mt-4" disabled>Download converted image</button>
+  </div>
+</section>
+<script>import { initImageConverter } from '../../scripts/tools/image-converter'; initImageConverter();</script>

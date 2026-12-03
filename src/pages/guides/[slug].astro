@@ -1,0 +1,46 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getTool } from '../../data/tools';
+import { readingTimeMinutes } from '../../lib/dates';
+
+type GuideEntry = CollectionEntry<'guides'>;
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((entry: GuideEntry) => ({ params: { slug: entry.id }, props: { entry, guides } }));
+}
+const { entry, guides } = Astro.props as { entry: GuideEntry; guides: GuideEntry[] };
+const { Content, headings } = await render(entry);
+const d = entry.data;
+
+const relatedTools = d.relatedTools
+  .map((slug: string) => getTool(slug))
+  .filter(Boolean);
+
+const relatedGuides = guides
+  .filter((g) => g.id !== entry.id)
+  .map((g) => ({
+    entry: g,
+    shared: g.data.tags.filter((t: string) => d.tags.includes(t)).length,
+  }))
+  .sort((a, b) => b.shared - a.shared || +b.entry.data.pubDate - +a.entry.data.pubDate)
+  .slice(0, 3)
+  .map((r) => ({ slug: r.entry.id, title: r.entry.data.title, description: r.entry.data.description }));
+
+const readingTime = readingTimeMinutes(entry.body ?? '');
+---
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  path={`/guides/${entry.id}`}
+  author={d.author}
+  pubDate={d.pubDate}
+  updatedDate={d.updatedDate}
+  readingTime={readingTime}
+  headings={headings}
+  relatedTools={relatedTools}
+  relatedGuides={relatedGuides}
+  faqs={d.faqs}
+>
+  <Content />
+</ArticleLayout>

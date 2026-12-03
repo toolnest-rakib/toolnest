@@ -1,0 +1,23 @@
+<section class="tn-card" aria-label="JSON Formatter tool">
+  <label class="tn-label" for="jf-input">JSON input</label>
+  <textarea id="jf-input" class="tn-input font-mono" rows="9" spellcheck="false" placeholder='Paste JSON here, e.g. {"name":"ToolNest","tools":12}'></textarea>
+  <p id="jf-error" class="tn-error mt-3" role="alert" hidden></p>
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <button id="jf-format" class="tn-btn">Format</button>
+    <button id="jf-minify" class="tn-btn">Minify</button>
+    <button id="jf-validate" class="tn-btn-secondary">Validate</button>
+    <label class="text-sm font-medium" for="jf-indent">Indent
+      <select id="jf-indent" class="tn-input ml-1 inline-block w-auto"><option value="2">2 spaces</option><option value="4">4 spaces</option></select>
+    </label>
+    <button id="jf-sample" class="tn-btn-secondary">Load sample</button>
+    <button id="jf-clear" class="tn-btn-secondary">Clear</button>
+  </div>
+  <p id="jf-status" class="mt-3 font-medium" role="status"></p>
+  <div class="mt-3 flex flex-wrap gap-2">
+    <button id="jf-copy" class="tn-btn-secondary">Copy output</button>
+    <button id="jf-download" class="tn-btn-secondary">Download .json</button>
+  </div>
+  <label class="tn-label mt-4" for="jf-output">Output</label>
+  <pre class="overflow-auto rounded-lg border p-4 text-sm" style="border-color:var(--tn-border);background:var(--tn-surface)"><code id="jf-output"></code></pre>
+</section>
+<script>import { initJsonFormatter } from '../../scripts/tools/json-formatter'; initJsonFormatter();</script>

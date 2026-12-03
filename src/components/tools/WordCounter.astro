@@ -1,0 +1,19 @@
+<section class="tn-card" aria-label="Word Counter tool">
+  <label class="tn-label" for="wc-input">Your text</label>
+  <textarea id="wc-input" class="tn-input" rows="9" placeholder="Type or paste your text here — the counts update as you type."></textarea>
+  <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div class="tn-stat"><dt>Words</dt><dd id="wc-words">0</dd></div>
+    <div class="tn-stat"><dt>Characters</dt><dd id="wc-chars">0</dd></div>
+    <div class="tn-stat"><dt>Characters (no spaces)</dt><dd id="wc-chars-ns">0</dd></div>
+    <div class="tn-stat"><dt>Sentences</dt><dd id="wc-sentences">0</dd></div>
+    <div class="tn-stat"><dt>Paragraphs</dt><dd id="wc-paragraphs">0</dd></div>
+    <div class="tn-stat"><dt>Reading time</dt><dd id="wc-reading">0 sec</dd></div>
+    <div class="tn-stat"><dt>Speaking time</dt><dd id="wc-speaking">0 sec</dd></div>
+  </dl>
+  <div class="mt-4 flex flex-wrap gap-2">
+    <button id="wc-paste" class="tn-btn-secondary">Paste from clipboard</button>
+    <button id="wc-copy" class="tn-btn-secondary">Copy text</button>
+    <button id="wc-clear" class="tn-btn-secondary">Clear</button>
+  </div>
+</section>
+<script>import { initWordCounter } from '../../scripts/tools/word-counter'; initWordCounter();</script>

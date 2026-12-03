@@ -1,0 +1,68 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import SearchBar from '../../components/SearchBar.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { tools } from '../../data/tools';
+import { categories, getCategory } from '../../data/categories';
+---
+<MainLayout title="All Tools" description="Browse all free ToolNest tools: image, text, developer and everyday utilities that run in your browser." path="/tools">
+  <Breadcrumb items={[{label:'Home',href:'/'},{label:'All Tools'}]} />
+  <h1 class="mt-4 text-3xl font-bold">All Tools</h1>
+  <p class="mt-2 max-w-2xl" style="color:var(--tn-muted)">Every ToolNest tool is free, needs no sign-up, and processes your data locally in your browser. Search or filter by category to find the right tool.</p>
+  <div class="mt-6"><SearchBar id="tools-search" placeholder="Filter tools… e.g. image, percent, JSON" /></div>
+
+  <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+    <button type="button" data-filter-btn data-category="all" aria-pressed="true" class="rounded-full border px-4 py-2 text-sm font-medium" style="border-color:var(--tn-border);background:var(--tn-blue);color:#fff">All</button>
+    {categories.map(c => (
+      <button type="button" data-filter-btn data-category={c.slug} aria-pressed="false" class="rounded-full border px-4 py-2 text-sm font-medium" style="border-color:var(--tn-border);background:var(--tn-surface)">{c.name}</button>
+    ))}
+  </div>
+
+  <p id="tools-count" class="mt-5 text-sm" style="color:var(--tn-muted)" role="status">Showing {tools.length} tools</p>
+  <div id="tools-grid" class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {tools.map(t => (
+      <div data-tool-card data-category={t.category} data-name={t.name.toLowerCase()} data-keywords={[...t.keywords, t.description, getCategory(t.category)?.name ?? ''].join(' ').toLowerCase()}>
+        <ToolCard tool={t} headingLevel={2} />
+      </div>
+    ))}
+  </div>
+  <p id="tools-empty" hidden class="mt-6 rounded-xl border px-5 py-4 text-sm" style="border-color:var(--tn-border);background:var(--tn-surface);color:var(--tn-muted)">No tools match the current search and filter. Try clearing the search or choosing a different category.</p>
+</MainLayout>
+<script>
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-tool-card]'));
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
+  const countEl = document.getElementById('tools-count');
+  const emptyEl = document.getElementById('tools-empty');
+  let activeCategory = 'all';
+  let query = '';
+  const apply = () => {
+    let shown = 0;
+    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    cards.forEach((card) => {
+      const inCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+      const hay = `${card.dataset.name ?? ''} ${card.dataset.keywords ?? ''}`;
+      const inSearch = terms.every((t) => hay.includes(t));
+      const visible = inCategory && inSearch;
+      card.hidden = !visible;
+      if (visible) shown++;
+    });
+    if (countEl) countEl.textContent = `Showing ${shown} tool${shown === 1 ? '' : 's'}`;
+    if (emptyEl) emptyEl.hidden = shown !== 0;
+  };
+  buttons.forEach((btn) => btn.addEventListener('click', () => {
+    activeCategory = btn.dataset.category ?? 'all';
+    buttons.forEach((b) => {
+      const on = b === btn;
+      b.setAttribute('aria-pressed', String(on));
+      b.style.background = on ? 'var(--tn-blue)' : 'var(--tn-surface)';
+      b.style.color = on ? '#fff' : '';
+    });
+    apply();
+  }));
+  document.addEventListener('toolnest:search', (e) => {
+    query = (e as CustomEvent<{ query: string }>).detail?.query ?? '';
+    apply();
+  });
+  apply();
+</script>

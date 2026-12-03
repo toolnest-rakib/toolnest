@@ -1,0 +1,21 @@
+---
+interface Props { placeholder?: string; id?: string }
+const { placeholder = 'Search tools… e.g. compress, JSON, QR', id = 'tool-search' } = Astro.props;
+---
+<div class="relative w-full max-w-2xl mx-auto text-left" role="search" data-search>
+  <label class="sr-only" for={id}>Search tools</label>
+  <input id={id} data-search-input type="search" placeholder={placeholder}
+    class="w-full rounded-xl border px-4 py-3"
+    style="border-color:var(--tn-border);background:var(--tn-surface);color:var(--tn-text)"
+    autocomplete="off" role="combobox" aria-expanded="false" aria-controls={`${id}-results`} aria-autocomplete="list" />
+  <ul id={`${id}-results`} data-search-results role="listbox" aria-label="Search results" hidden
+    class="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border shadow-lg list-none p-0 m-0"
+    style="border-color:var(--tn-border);background:var(--tn-surface)"></ul>
+  <p data-search-empty hidden role="status"
+    class="absolute left-0 right-0 top-full z-30 mt-2 rounded-xl border px-4 py-3 text-sm shadow-lg"
+    style="border-color:var(--tn-border);background:var(--tn-surface);color:var(--tn-muted)">No tools match your search. Try a different word, such as &ldquo;image&rdquo;, &ldquo;JSON&rdquo; or &ldquo;age&rdquo;.</p>
+</div>
+<script>
+  import { initAllSearch } from '../scripts/search';
+  initAllSearch();
+</script>

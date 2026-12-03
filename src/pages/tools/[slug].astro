@@ -1,0 +1,92 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { tools, formatAddedDate } from '../../data/tools';
+import { toolGuideLinks } from '../../data/guide-links';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCategory } from '../../data/categories';
+import { Check } from 'lucide-astro';
+import ImageCompressor from '../../components/tools/ImageCompressor.astro';
+import ImageResizer from '../../components/tools/ImageResizer.astro';
+import ImageConverter from '../../components/tools/ImageConverter.astro';
+import ImageCropper from '../../components/tools/ImageCropper.astro';
+import WordCounter from '../../components/tools/WordCounter.astro';
+import CaseConverter from '../../components/tools/CaseConverter.astro';
+import TextAnalyzer from '../../components/tools/TextAnalyzer.astro';
+import JsonFormatter from '../../components/tools/JsonFormatter.astro';
+import QrCodeGenerator from '../../components/tools/QrCodeGenerator.astro';
+import PercentageCalculator from '../../components/tools/PercentageCalculator.astro';
+import AgeCalculator from '../../components/tools/AgeCalculator.astro';
+import UnitConverter from '../../components/tools/UnitConverter.astro';
+const toolComponents: Record<string, any> = {
+  'image-compressor': ImageCompressor, 'image-resizer': ImageResizer,
+  'image-converter': ImageConverter, 'image-cropper': ImageCropper,
+  'word-counter': WordCounter, 'case-converter': CaseConverter,
+  'text-analyzer': TextAnalyzer, 'json-formatter': JsonFormatter,
+  'qr-code-generator': QrCodeGenerator, 'percentage-calculator': PercentageCalculator,
+  'age-calculator': AgeCalculator, 'unit-converter': UnitConverter,
+};
+export function getStaticPaths() { return tools.map(t => ({ params: { slug: t.slug }, props: { tool: t } })); }
+const { tool } = Astro.props;
+const allGuides = await getCollection('guides');
+const relatedGuides = (toolGuideLinks[tool.slug] ?? [])
+  .map((slug: string) => allGuides.find((g: CollectionEntry<'guides'>) => g.id === slug))
+  .filter((g): g is CollectionEntry<'guides'> => Boolean(g));
+const ToolComponent = toolComponents[tool.slug];
+const cat = getCategory(tool.category);
+const appJsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: tool.name, description: tool.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } };
+const faqJsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: tool.faqs.map(f => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) };
+---
+<ToolLayout title={tool.name} description={tool.description} slug={tool.slug}>
+  <script type="application/ld+json" set:html={JSON.stringify(appJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  {cat && <p class="text-sm" style="color:var(--tn-muted)">Category: <a href={`/categories/${cat.slug}`} class="font-medium hover:underline underline-offset-4" style="color:var(--tn-link)">{cat.name}</a> · Added {formatAddedDate(tool.addedAt)}</p>}
+
+  <section aria-label={`${tool.name} tool`} class="mt-6">
+    {ToolComponent && <ToolComponent />}
+  </section>
+
+  <section aria-label="How to use" class="mt-10">
+    <h2 class="text-xl font-bold">How to use the {tool.name}</h2>
+    <ol class="mt-4 space-y-3 list-none p-0">
+      {tool.howTo.map((step, i) => (
+        <li class="flex gap-3"><span class="grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold text-white" style="background:var(--tn-blue)">{i + 1}</span><span class="pt-0.5">{step}</span></li>
+      ))}
+    </ol>
+  </section>
+
+  <section aria-label="Features" class="mt-10">
+    <h2 class="text-xl font-bold">Features</h2>
+    <ul class="mt-4 space-y-2 list-none p-0">
+      {tool.features.map(f => <li class="flex gap-2.5"><span class="mt-0.5 shrink-0" style="color:var(--tn-link)"><Check size={18} /></span><span>{f}</span></li>)}
+    </ul>
+  </section>
+
+  {relatedGuides.length > 0 && (
+    <section aria-label="Learn more" class="mt-10">
+      <h2 class="text-xl font-bold">Learn more</h2>
+      <p class="mt-2 text-sm leading-relaxed" style="color:var(--tn-muted)">Prefer to understand the method first, or want the details behind this tool? Read the related guide{relatedGuides.length > 1 ? 's' : ''}:</p>
+      <ul class="mt-3 space-y-2 list-none p-0">
+        {relatedGuides.map(g => (
+          <li><a href={`/guides/${g!.id}`} class="font-medium hover:underline underline-offset-4" style="color:var(--tn-link)">{g!.data.title}</a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section aria-label="Privacy" class="mt-10 rounded-xl border p-6" style="border-color:var(--tn-border);background:var(--tn-surface)">
+    <h2 class="text-xl font-bold">Your privacy</h2>
+    <p class="mt-2 text-sm leading-relaxed" style="color:var(--tn-muted)">The {tool.name} is designed to run locally in your browser. Your files and text are processed on your own device and are not uploaded to ToolNest servers. You do not need an account, and ToolNest does not store the content you use in this tool. See the <a href="/privacy-policy" class="hover:underline underline-offset-4" style="color:var(--tn-link)">Privacy Policy</a> for details.</p>
+  </section>
+
+  <section aria-label="Frequently asked questions" class="mt-10">
+    <h2 class="text-xl font-bold">Frequently Asked Questions</h2>
+    <div class="mt-4 space-y-3">
+      {tool.faqs.map(f => (
+        <details class="rounded-xl border px-5 py-4" style="border-color:var(--tn-border);background:var(--tn-surface)">
+          <summary class="cursor-pointer font-medium">{f.question}</summary>
+          <p class="mt-2 text-sm leading-relaxed" style="color:var(--tn-muted)">{f.answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</ToolLayout>

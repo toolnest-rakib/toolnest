@@ -1,0 +1,13 @@
+---
+import MainLayout from './MainLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+interface Props { title: string; description: string; path: string; crumb: string }
+const { title, description, path, crumb } = Astro.props;
+---
+<MainLayout title={title} description={description} path={path}>
+  <Breadcrumb items={[{label:'Home',href:'/'},{label:crumb}]} />
+  <article class="prose-tn mt-4 max-w-3xl">
+    <h1 class="text-3xl font-bold">{title}</h1>
+    <slot />
+  </article>
+</MainLayout>

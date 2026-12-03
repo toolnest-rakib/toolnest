@@ -1,0 +1,37 @@
+---
+import InfoLayout from '../layouts/InfoLayout.astro';
+---
+<InfoLayout title="Cookie & Consent Information" description="How ToolNest uses cookies and browser storage: functional local storage only today, no advertising or analytics cookies, and what may change if Google AdSense is enabled in the future." path="/cookies" crumb="Cookie & Consent Information">
+  <p><em>Last updated: 2026-12-03.</em></p>
+  <h2>The short version</h2>
+  <p>ToolNest sets <strong>no advertising, analytics or tracking cookies</strong> today. The only storage the site uses is functional <strong>local storage</strong> in your browser (a technology similar to cookies, but the values stay on your device and are never sent to a server). Nothing is stored before you interact with the relevant control.</p>
+  <h2>Cookie &amp; storage categories</h2>
+  <table>
+    <thead>
+      <tr><th>Category</th><th>What it is</th><th>Status today</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Strictly necessary / functional</strong> (local storage, not cookies)</td>
+        <td><code>toolnest-theme</code> — your light/dark theme choice, written only when you use the theme toggle. <code>toolnest-cookie-consent</code> — records whether you clicked Accept or Decline on the cookie notice, so it does not reappear. (An earlier version of the notice stored a simple dismissal flag, <code>toolnest-cookie-notice</code>; if present it is still honoured as a recorded choice.)</td>
+        <td><strong>In use.</strong> Stored only on your device, never transmitted to ToolNest, never used for tracking.</td>
+      </tr>
+      <tr>
+        <td><strong>Advertising</strong></td>
+        <td>Cookies that Google AdSense and its partners may use to serve and measure ads, including personalised ads, <em>after</em> the site is approved for AdSense and ads are enabled.</td>
+        <td><strong>Not used.</strong> No advertising is running and no advertising cookies are set. Where consent is legally required (for example the EEA and UK), these cookies will only be used after consent through an appropriate consent mechanism.</td>
+      </tr>
+      <tr>
+        <td><strong>Analytics</strong></td>
+        <td>Cookies or similar storage used to measure visits and usage, for example by an analytics service.</td>
+        <td><strong>Not used.</strong> ToolNest runs no analytics service at present. If one is added, it will be listed here and in the <a href="/privacy-policy">Privacy Policy</a> first.</td>
+      </tr>
+    </tbody>
+  </table>
+  <h2>Your choice on this site</h2>
+  <p>The cookie notice offers <strong>Accept</strong> and <strong>Decline</strong> with equal prominence. Your choice is stored (see above) and the notice will not reappear after you have chosen. Because no non-essential cookies are currently used, Accept and Decline make no practical difference today — both simply record your preference for the future. If advertising or analytics are introduced later, this page will be updated and, where required, consent will be requested before any such cookies are set.</p>
+  <h2>How to clear or block cookies and storage</h2>
+  <p>You can clear local storage and cookies, or block them entirely, in your browser settings — typically under <em>Settings → Privacy and security → Clear browsing data</em> (Chrome and Edge), <em>Settings → Privacy &amp; Security → Cookies and Site Data</em> (Firefox), or <em>Settings → Privacy → Manage Website Data</em> (Safari). ToolNest will still work; you may simply see the cookie notice again and your theme choice may reset to your system preference. You can also opt out of personalised advertising via <a href="https://adssettings.google.com" rel="noopener" target="_blank">Google Ads Settings</a> and <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">aboutads.info/choices</a>.</p>
+  <h2>Questions</h2>
+  <p>Questions about this information can be sent via our <a href="/contact">Contact page</a>.</p>
+</InfoLayout>

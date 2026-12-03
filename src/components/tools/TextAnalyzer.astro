@@ -1,0 +1,25 @@
+<section class="tn-card" aria-label="Text Analyzer tool">
+  <label class="tn-label" for="ta-input">Your text</label>
+  <textarea id="ta-input" class="tn-input" rows="9" placeholder="Type or paste text to analyse it in detail."></textarea>
+  <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div class="tn-stat"><dt>Words</dt><dd id="ta-words">0</dd></div>
+    <div class="tn-stat"><dt>Characters</dt><dd id="ta-chars">0</dd></div>
+    <div class="tn-stat"><dt>Sentences</dt><dd id="ta-sentences">0</dd></div>
+    <div class="tn-stat"><dt>Paragraphs</dt><dd id="ta-paragraphs">0</dd></div>
+    <div class="tn-stat"><dt>Avg word length</dt><dd id="ta-avg-word">0</dd></div>
+    <div class="tn-stat"><dt>Avg sentence length</dt><dd id="ta-avg-sentence">0</dd></div>
+    <div class="tn-stat"><dt>Unique words</dt><dd id="ta-unique">0</dd></div>
+    <div class="tn-stat"><dt>Flesch Reading Ease</dt><dd id="ta-flesch">—</dd></div>
+    <div class="tn-stat"><dt>Reading time</dt><dd id="ta-reading">0 sec</dd></div>
+    <div class="tn-stat"><dt>Speaking time</dt><dd id="ta-speaking">0 sec</dd></div>
+  </dl>
+  <p class="mt-4 text-sm">Longest word(s): <strong id="ta-longest">—</strong></p>
+  <h2 class="mt-5 font-semibold">Top 10 most frequent words</h2>
+  <table class="tn-table mt-2">
+    <thead><tr><th scope="col">#</th><th scope="col">Word</th><th scope="col">Count</th></tr></thead>
+    <tbody id="ta-freq-body"></tbody>
+  </table>
+  <p class="mt-2 text-sm" style="color:var(--tn-muted)">Frequencies are raw counts of every word, including common words such as “the”.</p>
+  <button id="ta-clear" class="tn-btn-secondary mt-4">Clear</button>
+</section>
+<script>import { initTextAnalyzer } from '../../scripts/tools/text-analyzer'; initTextAnalyzer();</script>

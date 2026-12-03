@@ -1,0 +1,137 @@
+---
+import MainLayout from './MainLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import AdSlot from '../components/AdSlot.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { SITE } from '../lib/seo';
+import { formatDate } from '../lib/dates';
+import type { Tool } from '../data/tools';
+
+export interface TocHeading { depth: number; slug: string; text: string }
+export interface Faq { question: string; answer: string }
+export interface RelatedGuide { slug: string; title: string; description: string }
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  author: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  readingTime: number;
+  headings?: TocHeading[];
+  relatedTools?: Tool[];
+  relatedGuides?: RelatedGuide[];
+  faqs?: Faq[];
+}
+const {
+  title, description, path, author, pubDate, updatedDate, readingTime,
+  headings = [], relatedTools = [], relatedGuides = [], faqs = [],
+} = Astro.props;
+
+const canonical = new URL(path, SITE.baseUrl).toString();
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  author: { '@type': 'Organization', name: 'ToolNest' },
+  publisher: { '@type': 'Organization', name: 'ToolNest' },
+  datePublished: pubDate.toISOString().slice(0, 10),
+  dateModified: (updatedDate ?? pubDate).toISOString().slice(0, 10),
+  mainEntityOfPage: canonical,
+};
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', SITE.baseUrl).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides', SITE.baseUrl).toString() },
+    { '@type': 'ListItem', position: 3, name: title, item: canonical },
+  ],
+};
+const faqJsonLd = faqs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    }
+  : null;
+const showToc = headings.length > 3;
+---
+<MainLayout title={title} description={description} path={path} type="article">
+  <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+  {faqJsonLd && <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />}
+  <Breadcrumb items={[{label:'Home',href:'/'},{label:'Guides',href:'/guides'},{label:title}]} />
+  <article class="mt-4">
+    <h1 class="text-3xl font-bold leading-tight">{title}</h1>
+    <p class="mt-3 text-lg" style="color:var(--tn-muted)">{description}</p>
+    <p class="mt-4 text-sm" style="color:var(--tn-muted)">
+      By {author} · Published {formatDate(pubDate)}
+      {updatedDate && <> · Updated {formatDate(updatedDate)}</>}
+      · {readingTime} min read
+    </p>
+
+    {showToc && (
+      <nav aria-label="Table of contents" class="mt-8 rounded-xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)">
+        <h2 class="font-semibold">On this page</h2>
+        <ul class="mt-3 space-y-1.5 list-none p-0">
+          {headings.map((h) => (
+            <li class={h.depth === 3 ? 'pl-4 text-sm' : 'text-sm'}>
+              <a href={`#${h.slug}`} class="hover:underline underline-offset-4" style="color:var(--tn-link)">{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="prose-tn mt-8 max-w-none">
+      <slot />
+    </div>
+
+    {faqs.length > 0 && (
+      <section aria-label="Frequently asked questions" class="mt-12">
+        <h2 class="text-2xl font-bold">Frequently Asked Questions</h2>
+        <div class="mt-4 space-y-3">
+          {faqs.map((f) => (
+            <details class="rounded-xl border px-5 py-4" style="border-color:var(--tn-border);background:var(--tn-surface)">
+              <summary class="cursor-pointer font-medium">{f.question}</summary>
+              <p class="mt-2 text-sm leading-relaxed" style="color:var(--tn-muted)">{f.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+
+  {/* Future ad position: after the full article body, before Related Tools/Articles. Disabled — renders nothing. A mid-article slot was considered and deliberately NOT implemented: injecting into rendered Markdown risks splitting paragraphs/lists, so articles get this single end-of-article position only. */}
+  <div class="mt-16"><AdSlot placement="article-page" format="auto" /></div>
+
+  {relatedTools.length > 0 && (
+    <section aria-label="Related tools" class="mt-12">
+      <h2 class="text-2xl font-bold mb-5">Related Tools</h2>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {relatedTools.map((t) => <ToolCard tool={t} />)}
+      </div>
+    </section>
+  )}
+
+  {relatedGuides.length > 0 && (
+    <section aria-label="Related articles" class="mt-12">
+      <h2 class="text-2xl font-bold mb-5">Related Articles</h2>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {relatedGuides.map((g) => (
+          <article class="rounded-xl border p-5 h-full" style="border-color:var(--tn-border);background:var(--tn-surface)">
+            <h3 class="font-semibold"><a href={`/guides/${g.slug}`} class="hover:underline underline-offset-4">{g.title}</a></h3>
+            <p class="mt-2 text-sm" style="color:var(--tn-muted)">{g.description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+</MainLayout>

@@ -1,0 +1,8 @@
+---
+import { getRelatedTools } from '../data/tools';
+import ToolCard from './ToolCard.astro';
+interface Props { slug: string; title?: string }
+const { slug, title = 'Related Tools' } = Astro.props;
+const related = getRelatedTools(slug);
+---
+{related.length > 0 && <section aria-label={title}><h2 class="text-xl font-bold mb-4">{title}</h2><div class="grid gap-4 sm:grid-cols-2">{related.map(t=><ToolCard tool={t} />)}</div></section>}

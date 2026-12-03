@@ -1,0 +1,29 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import MainLayout from '../../layouts/MainLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import { readingTimeMinutes } from '../../lib/dates';
+
+const guides: CollectionEntry<'guides'>[] = (await getCollection('guides')).sort(
+  (a: CollectionEntry<'guides'>, b: CollectionEntry<'guides'>) => +b.data.pubDate - +a.data.pubDate,
+);
+---
+<MainLayout title="Guides & Articles" description="Practical guides and tutorials from ToolNest on images, text, JSON, QR codes, percentages, age and unit conversion." path="/guides">
+  <Breadcrumb items={[{label:'Home',href:'/'},{label:'Guides & Articles'}]} />
+  <h1 class="mt-4 text-3xl font-bold">Guides &amp; Articles</h1>
+  <p class="mt-2 max-w-2xl" style="color:var(--tn-muted)">Step-by-step guides that explain the ideas behind our tools, so you can solve the problem yourself — with or without ToolNest.</p>
+  <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {guides.map((g) => (
+      <GuideCard
+        slug={g.id}
+        title={g.data.title}
+        description={g.data.description}
+        pubDate={g.data.pubDate}
+        readingTime={readingTimeMinutes(g.body ?? '')}
+        tags={g.data.tags}
+        headingLevel={2}
+      />
+    ))}
+  </div>
+</MainLayout>

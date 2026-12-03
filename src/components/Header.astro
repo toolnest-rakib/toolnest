@@ -1,0 +1,61 @@
+---
+import { Wrench, Menu, X } from 'lucide-astro';
+const links = [
+  { href: '/', label: 'Home' }, { href: '/tools', label: 'All Tools' },
+  { href: '/categories', label: 'Categories' }, { href: '/guides', label: 'Guides' },
+  { href: '/about', label: 'About' }, { href: '/contact', label: 'Contact' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+---
+<header class="border-b" style="border-color:var(--tn-border);background:var(--tn-surface)">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+    <a href="/" class="flex items-center gap-2 font-bold text-lg" aria-label="ToolNest home">
+      <span class="grid size-9 place-items-center rounded-lg text-white" style="background:var(--tn-navy)"><Wrench size={18} /></span>
+      ToolNest
+    </a>
+    <nav class="hidden md:flex gap-5 text-sm" aria-label="Primary">
+      {links.map(l => (
+        <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}
+           class={isActive(l.href) ? 'font-semibold underline underline-offset-4' : 'hover:underline underline-offset-4'}
+           style={isActive(l.href) ? 'color:var(--tn-link)' : undefined}>{l.label}</a>
+      ))}
+    </nav>
+    <div class="flex items-center gap-2">
+      <button id="theme-toggle" type="button" class="rounded-lg border px-3 py-2 text-sm" style="border-color:var(--tn-border)" aria-label="Toggle dark mode">Theme</button>
+      <button id="mobile-menu-button" type="button" class="grid size-10 place-items-center rounded-lg border md:hidden" style="border-color:var(--tn-border)" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <span data-menu-icon-open><Menu size={20} /></span>
+        <span data-menu-icon-close hidden><X size={20} /></span>
+      </button>
+    </div>
+  </div>
+  <nav id="mobile-menu" class="hidden border-t px-4 py-3 md:hidden" style="border-color:var(--tn-border)" aria-label="Mobile">
+    <ul class="space-y-1 text-sm list-none p-0 m-0">
+      {links.map(l => (
+        <li><a href={l.href} data-mobile-link aria-current={isActive(l.href) ? 'page' : undefined}
+               class={`block rounded-lg px-3 py-2.5 ${isActive(l.href) ? 'font-semibold' : ''}`}
+               style={isActive(l.href) ? 'color:var(--tn-link);background:var(--tn-soft,#eef2f7)' : undefined}>{l.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
+<script>
+  import { toggleTheme } from '../scripts/theme';
+  document.getElementById('theme-toggle')?.addEventListener('click', () => toggleTheme());
+  const btn = document.getElementById('mobile-menu-button');
+  const menu = document.getElementById('mobile-menu');
+  const iconOpen = btn?.querySelector('[data-menu-icon-open]');
+  const iconClose = btn?.querySelector('[data-menu-icon-close]');
+  let menuOpen = false;
+  const setMenu = (open: boolean) => {
+    if (!btn || !menu) return;
+    menu.classList.toggle('hidden', !open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    iconOpen?.toggleAttribute('hidden', open);
+    iconClose?.toggleAttribute('hidden', !open);
+  };
+  btn?.addEventListener('click', () => { menuOpen = !menuOpen; setMenu(menuOpen); });
+  menu?.querySelectorAll('[data-mobile-link]').forEach((a) => a.addEventListener('click', () => { menuOpen = false; setMenu(false); }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen) { menuOpen = false; setMenu(false); btn?.focus(); } });
+</script>

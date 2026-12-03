@@ -1,0 +1,19 @@
+<section class="tn-card" aria-label="Unit Converter tool">
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><label class="tn-label" for="uc-category">Category</label><select id="uc-category" class="tn-input"></select></div>
+    <div><label class="tn-label" for="uc-input">Value</label><input id="uc-input" type="number" step="any" class="tn-input" /></div>
+    <div><label class="tn-label" for="uc-from">From</label><select id="uc-from" class="tn-input"></select></div>
+    <div><label class="tn-label" for="uc-to">To</label><select id="uc-to" class="tn-input"></select></div>
+  </div>
+  <p id="uc-note" class="mt-3 text-sm" style="color:var(--tn-muted)" hidden></p>
+  <div class="mt-4 flex flex-wrap items-center gap-3">
+    <button id="uc-swap" class="tn-btn-secondary">⇅ Swap units</button>
+    <p id="uc-result" class="text-xl font-bold" aria-live="polite">Enter a value to convert.</p>
+  </div>
+  <h2 class="mt-6 font-semibold">Conversion table for this value</h2>
+  <table class="tn-table mt-2">
+    <thead><tr><th scope="col">Unit</th><th scope="col">Value</th></tr></thead>
+    <tbody id="uc-table-body"></tbody>
+  </table>
+</section>
+<script>import { initUnitConverter } from '../../scripts/tools/unit-converter'; initUnitConverter();</script>

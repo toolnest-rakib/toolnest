@@ -1,0 +1,17 @@
+---
+import MainLayout from './MainLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import AdSlot from '../components/AdSlot.astro';
+interface Props { title: string; description: string; slug: string; path?: string }
+const { title, description, slug, path } = Astro.props;
+---
+<MainLayout title={title} description={description} path={path ?? `/tools/${slug}`}>
+  <Breadcrumb items={[{label:'Home',href:'/'},{label:'Tools',href:'/tools'},{label:title}]} />
+  <h1 class="mt-4 text-3xl font-bold">{title}</h1>
+  <p class="mt-2" style="color:var(--tn-muted)">{description}</p>
+  <div class="mt-6"><slot /></div>
+  {/* Future ad position: below all tool content incl. FAQ, far from tool controls and download buttons. Disabled — renders nothing. */}
+  <div class="mt-16"><AdSlot placement="tool-page" format="auto" /></div>
+  <div class="mt-10"><RelatedTools slug={slug} /></div>
+</MainLayout>

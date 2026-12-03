@@ -1,0 +1,19 @@
+<section class="tn-card" aria-label="Age Calculator tool">
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><label class="tn-label" for="ac-dob">Date of birth</label><input id="ac-dob" type="date" class="tn-input" /></div>
+    <div><label class="tn-label" for="ac-asof">Age as of</label><input id="ac-asof" type="date" class="tn-input" /></div>
+  </div>
+  <p id="ac-error" class="tn-error mt-3" role="alert" hidden></p>
+  <button id="ac-btn" class="tn-btn mt-4">Calculate age</button>
+  <div id="ac-result" hidden class="mt-5">
+    <p class="text-2xl font-bold" id="ac-age">—</p>
+    <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div class="tn-stat"><dt>Total days</dt><dd id="ac-total-days">—</dd></div>
+      <div class="tn-stat"><dt>Total months</dt><dd id="ac-total-months">—</dd></div>
+      <div class="tn-stat"><dt>Total weeks</dt><dd id="ac-total-weeks">—</dd></div>
+      <div class="tn-stat"><dt>Born on a</dt><dd id="ac-weekday">—</dd></div>
+      <div class="tn-stat"><dt>Next birthday</dt><dd id="ac-next-bday">—</dd></div>
+    </dl>
+  </div>
+</section>
+<script>import { initAgeCalculator } from '../../scripts/tools/age-calculator'; initAgeCalculator();</script>

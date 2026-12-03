@@ -1,0 +1,38 @@
+---
+import { Upload } from 'lucide-astro';
+---
+<section class="tn-card" aria-label="Image Compressor tool">
+  <div id="ic-drop" class="tn-drop" role="button" tabindex="0" aria-label="Choose or drop an image to compress">
+    <Upload size={26} className="mx-auto" />
+    <p class="mt-2 font-medium">Drop a JPEG, PNG or WebP image here, or click to choose one</p>
+    <p class="text-sm" style="color:var(--tn-muted)">Maximum 20 MB. Your image never leaves your device.</p>
+  </div>
+  <input id="ic-file" type="file" aria-label="Choose an image to compress" accept="image/jpeg,image/png,image/webp" hidden />
+  <p id="ic-error" class="tn-error mt-4" role="alert" hidden></p>
+  <div id="ic-panel" hidden class="mt-5">
+    <img id="ic-preview" alt="Preview of your image" class="max-h-72 w-auto rounded-lg border" style="border-color:var(--tn-border)" />
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="tn-label" for="ic-quality">Quality: <span id="ic-quality-value">80%</span></label>
+        <input id="ic-quality" type="range" min="10" max="100" value="80" class="tn-range" />
+      </div>
+      <div>
+        <label class="tn-label" for="ic-format">Output format</label>
+        <select id="ic-format" class="tn-input">
+          <option value="same">Same as original</option><option value="image/jpeg">JPEG</option>
+          <option value="image/png">PNG</option><option value="image/webp">WebP</option>
+        </select>
+      </div>
+    </div>
+    <p id="ic-jpeg-note" class="mt-2 text-sm" style="color:var(--tn-muted)" hidden>JPEG has no transparency: transparent areas will be filled with white.</p>
+    <p id="ic-png-note" class="mt-2 text-sm" style="color:var(--tn-muted)" hidden>PNG is lossless, so the quality slider does not affect PNG output.</p>
+    <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="tn-stat"><dt>Original</dt><dd id="ic-original-size">—</dd></div>
+      <div class="tn-stat"><dt>Compressed</dt><dd id="ic-result-size">—</dd></div>
+      <div class="tn-stat"><dt>Saved</dt><dd id="ic-saved">—</dd></div>
+      <div class="tn-stat"><dt>Dimensions</dt><dd id="ic-dims">—</dd></div>
+    </dl>
+    <button id="ic-download" class="tn-btn mt-4" disabled>Download compressed image</button>
+  </div>
+</section>
+<script>import { initImageCompressor } from '../../scripts/tools/image-compressor'; initImageCompressor();</script>
