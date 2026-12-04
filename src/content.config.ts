@@ -19,4 +19,21 @@ const guides = defineCollection({
     featuredImage: z.string().optional(),
   }),
 });
-export const collections = { guides };
+const news = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    category: z.enum(['Health Tips', 'Nutrition', 'Weight Gain', 'Weight Loss', 'Lifestyle']),
+    publishDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    /** Cover image path (local, self-hosted originals only). */
+    cover: z.string(),
+    author: z.string().default('ToolNest Team'),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+    /** Show the standard health-information disclaimer at the end of the article. */
+    disclaimer: z.boolean().default(true),
+  }),
+});
+export const collections = { guides, news };

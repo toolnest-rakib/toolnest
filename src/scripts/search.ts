@@ -1,4 +1,6 @@
 export interface SearchItem {
+  /** What kind of result this is; older index entries are all tools. */
+  type?: 'tool' | 'news';
   slug: string;
   name: string;
   category: string;

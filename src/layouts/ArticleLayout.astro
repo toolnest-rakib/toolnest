@@ -9,7 +9,7 @@ import type { Tool } from '../data/tools';
 
 export interface TocHeading { depth: number; slug: string; text: string }
 export interface Faq { question: string; answer: string }
-export interface RelatedGuide { slug: string; title: string; description: string; cover?: string }
+export interface RelatedArticle { slug: string; title: string; description: string; cover?: string }
 
 interface Props {
   title: string;
@@ -22,24 +22,40 @@ interface Props {
   coverImage?: string;
   headings?: TocHeading[];
   relatedTools?: Tool[];
-  relatedGuides?: RelatedGuide[];
+  relatedGuides?: RelatedArticle[];
   faqs?: Faq[];
+  /** Section this article belongs to (breadcrumb + eyebrow). Defaults to Guides. */
+  sectionLabel?: string;
+  sectionHref?: string;
+  eyebrow?: string;
+  /** JSON-LD @type for the article: 'Article' for guides, 'NewsArticle' for news. */
+  schemaType?: 'Article' | 'NewsArticle';
+  /** Base path used to build links for relatedGuides entries. */
+  relatedBase?: string;
+  /** Label shown above the related-articles grid. */
+  relatedLabel?: string;
+  /** Noun used in the cover image alt text. */
+  coverNoun?: string;
 }
 const {
   title, description, path, author, pubDate, updatedDate, readingTime, coverImage,
   headings = [], relatedTools = [], relatedGuides = [], faqs = [],
+  sectionLabel = 'Guides', sectionHref = '/guides', eyebrow = 'ToolNest Guide',
+  schemaType = 'Article', relatedBase = '/guides', relatedLabel = 'Related Articles',
+  coverNoun = 'guide',
 } = Astro.props;
 
 const canonical = new URL(path, SITE.baseUrl).toString();
 const articleJsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Article',
+  '@type': schemaType,
   headline: title,
   description,
+  ...(coverImage ? { image: [new URL(coverImage, SITE.baseUrl).toString()] } : {}),
   author: { '@type': 'Organization', name: 'ToolNest' },
   publisher: { '@type': 'Organization', name: 'ToolNest' },
-  datePublished: pubDate.toISOString().slice(0, 10),
-  dateModified: (updatedDate ?? pubDate).toISOString().slice(0, 10),
+  datePublished: pubDate.toISOString(),
+  dateModified: (updatedDate ?? pubDate).toISOString(),
   mainEntityOfPage: canonical,
 };
 const breadcrumbJsonLd = {
@@ -47,7 +63,7 @@ const breadcrumbJsonLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', SITE.baseUrl).toString() },
-    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides', SITE.baseUrl).toString() },
+    { '@type': 'ListItem', position: 2, name: sectionLabel, item: new URL(sectionHref, SITE.baseUrl).toString() },
     { '@type': 'ListItem', position: 3, name: title, item: canonical },
   ],
 };
@@ -64,13 +80,13 @@ const faqJsonLd = faqs.length
   : null;
 const showToc = headings.length > 3;
 ---
-<MainLayout title={title} description={description} path={path} type="article">
+<MainLayout title={title} description={description} path={path} type="article" image={coverImage}>
   <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
   {faqJsonLd && <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />}
-  <Breadcrumb items={[{label:'Home',href:'/'},{label:'Guides',href:'/guides'},{label:title}]} />
+  <Breadcrumb items={[{label:'Home',href:'/'},{label:sectionLabel,href:sectionHref},{label:title}]} />
   <article class="mt-4">
-    <p class="tn-eyebrow">ToolNest Guide</p>
+    <p class="tn-eyebrow">{eyebrow}</p>
     <h1 class="mt-2 text-3xl font-bold leading-tight sm:text-4xl">{title}</h1>
     <p class="mt-3 text-lg leading-relaxed" style="color:var(--tn-muted)">{description}</p>
     <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-y py-3.5 text-sm" style="border-color:var(--tn-border);color:var(--tn-muted)">
@@ -84,25 +100,30 @@ const showToc = headings.length > 3;
     </div>
 
     {coverImage && (
-      <img src={coverImage} alt={`Cover image for the guide “${title}”`} width="1280" height="720" class="mt-7 aspect-[16/9] w-full rounded-[1.4rem] object-cover" style="border:1px solid var(--tn-border)" fetchpriority="high" />
+      <img src={coverImage} alt={`Cover image for the ${coverNoun} “${title}”`} width="1280" height="720" class="mt-7 aspect-[16/9] w-full rounded-[1.4rem] object-cover" style="border:1px solid var(--tn-border)" fetchpriority="high" />
     )}
 
-    {showToc && (
-      <nav aria-label="Table of contents" class="mt-8 rounded-xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)">
-        <h2 class="font-semibold">On this page</h2>
-        <ul class="mt-3 space-y-1.5 list-none p-0">
-          {headings.map((h) => (
-            <li class={h.depth === 3 ? 'pl-4 text-sm' : 'text-sm'}>
-              <a href={`#${h.slug}`} class="hover:underline underline-offset-4" style="color:var(--tn-link)">{h.text}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )}
-
-    <div class="prose-tn mt-8 max-w-none">
-      <slot />
+    <div class={showToc ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-10' : undefined}>
+      {showToc && (
+        <aside class="mt-8 lg:col-start-2 lg:row-start-1">
+          <nav aria-label="Table of contents" class="rounded-xl border p-5 lg:sticky lg:top-24" style="border-color:var(--tn-border);background:var(--tn-surface)">
+            <h2 class="font-semibold">On this page</h2>
+            <ul class="mt-3 space-y-1.5 list-none p-0">
+              {headings.map((h) => (
+                <li class={h.depth === 3 ? 'pl-4 text-sm' : 'text-sm'}>
+                  <a href={`#${h.slug}`} class="hover:underline underline-offset-4" style="color:var(--tn-link)">{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      )}
+      <div class="prose-tn mt-8 max-w-none lg:col-start-1 lg:row-start-1">
+        <slot />
+      </div>
     </div>
+
+    <slot name="after-body" />
 
     {faqs.length > 0 && (
       <section aria-label="Frequently asked questions" class="mt-12">
@@ -132,14 +153,14 @@ const showToc = headings.length > 3;
   )}
 
   {relatedGuides.length > 0 && (
-    <section aria-label="Related articles" class="mt-12">
-      <h2 class="text-2xl font-bold mb-5">Related Articles</h2>
+    <section aria-label={relatedLabel} class="mt-12">
+      <h2 class="text-2xl font-bold mb-5">{relatedLabel}</h2>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {relatedGuides.map((g) => (
           <article class="tn-card-hover flex h-full flex-col overflow-hidden rounded-2xl border" style="border-color:var(--tn-border);background:var(--tn-surface)">
-            {g.cover && <a href={`/guides/${g.slug}`} class="block" tabindex="-1" aria-hidden="true"><img src={g.cover} alt="" width="1280" height="720" loading="lazy" class="aspect-[16/9] w-full object-cover" /></a>}
+            {g.cover && <a href={`${relatedBase}/${g.slug}`} class="block" tabindex="-1" aria-hidden="true"><img src={g.cover} alt="" width="1280" height="720" loading="lazy" class="aspect-[16/9] w-full object-cover" /></a>}
             <div class="flex flex-1 flex-col p-5">
-              <h3 class="font-semibold"><a href={`/guides/${g.slug}`} class="hover:underline underline-offset-4">{g.title}</a></h3>
+              <h3 class="font-semibold"><a href={`${relatedBase}/${g.slug}`} class="hover:underline underline-offset-4">{g.title}</a></h3>
               <p class="mt-2 text-sm" style="color:var(--tn-muted)">{g.description}</p>
             </div>
           </article>

@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://toolnest.example.com/sitemap-index.xml
+Sitemap: https://toolnest.example.com/news-sitemap.xml

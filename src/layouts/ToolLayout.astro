@@ -8,16 +8,40 @@ import { getTool } from '../data/tools';
 interface Props { title: string; description: string; slug: string; path?: string }
 const { title, description, slug, path } = Astro.props;
 const tool = getTool(slug);
+/**
+ * Side visual for the header band, echoing the design boards: tools with a
+ * matching guide cover reuse it; the rest get a large icon panel instead of
+ * forcing an unrelated photo.
+ */
+const VISUALS: Record<string, string> = {
+  'image-compressor': '/images/guides/how-to-compress-images-without-losing-quality.jpg',
+  'image-resizer': '/images/guides/how-to-resize-an-image-online.jpg',
+  'image-converter': '/images/guides/how-to-convert-images-to-webp.jpg',
+  'image-cropper': '/images/guides/jpg-vs-png-vs-webp.jpg',
+  'word-counter': '/images/guides/how-to-count-words-in-a-document.jpg',
+  'text-analyzer': '/images/guides/how-to-count-words-in-a-document.jpg',
+  'json-formatter': '/images/guides/how-to-format-json-online.jpg',
+  'qr-code-generator': '/images/guides/how-to-create-a-qr-code-for-free.jpg',
+  'percentage-calculator': '/images/guides/how-to-calculate-percentages.jpg',
+  'age-calculator': '/images/guides/how-to-calculate-your-age.jpg',
+  'unit-converter': '/images/guides/how-to-convert-units.jpg',
+};
+const visual = VISUALS[slug];
 ---
 <MainLayout title={title} description={description} path={path ?? `/tools/${slug}`}>
   <Breadcrumb items={[{label:'Home',href:'/'},{label:'Tools',href:'/tools'},{label:title}]} />
   <section class={`tn-thumb mt-4 rounded-[1.6rem] px-7 py-8 text-white sm:px-10 ${tool ? `tn-cat-${tool.category}` : 'tn-hero-bg'}`}>
     <div class="relative z-10 flex flex-wrap items-center gap-5">
       <span class="tn-icon-badge size-16 shrink-0 rounded-2xl" style="background:rgb(255 255 255 / .16);border:1px solid rgb(255 255 255 / .35);box-shadow:none"><ToolIcon toolSlug={slug} size={30} /></span>
-      <div class="min-w-0">
+      <div class="min-w-0 flex-1 basis-64">
         <h1 class="text-3xl font-bold sm:text-4xl">{title}</h1>
         <p class="mt-2 max-w-2xl leading-relaxed" style="color:#EAF2FF">{description}</p>
       </div>
+      {visual ? (
+        <img src={visual} alt="" width="1280" height="720" loading="lazy" class="hidden w-56 shrink-0 rounded-xl object-cover shadow-lg md:block lg:w-64" style="aspect-ratio:16/10;border:1px solid rgb(255 255 255 / .35)" />
+      ) : (
+        <span class="hidden size-28 shrink-0 place-items-center rounded-2xl md:grid" style="background:rgb(255 255 255 / .12);border:1px solid rgb(255 255 255 / .3)" aria-hidden="true"><ToolIcon toolSlug={slug} size={44} /></span>
+      )}
     </div>
   </section>
   <div class="mt-6"><slot /></div>

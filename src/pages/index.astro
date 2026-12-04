@@ -3,6 +3,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import MainLayout from '../layouts/MainLayout.astro';
 import SearchBar from '../components/SearchBar.astro';
 import GuideCard from '../components/GuideCard.astro';
+import NewsCard from '../components/NewsCard.astro';
 import { readingTimeMinutes } from '../lib/dates';
 import CategoryCard from '../components/CategoryCard.astro';
 import ToolCard from '../components/ToolCard.astro';
@@ -24,6 +25,10 @@ const faqJsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 const allGuides: CollectionEntry<'guides'>[] = (await getCollection('guides'))
   .sort((a: CollectionEntry<'guides'>, b: CollectionEntry<'guides'>) => +b.data.pubDate - +a.data.pubDate);
 const featuredGuides = allGuides.slice(0, 3);
+const latestNews: CollectionEntry<'news'>[] = (await getCollection('news'))
+  .filter((a: CollectionEntry<'news'>) => !a.data.draft)
+  .sort((a: CollectionEntry<'news'>, b: CollectionEntry<'news'>) => +b.data.publishDate - +a.data.publishDate)
+  .slice(0, 3);
 const stats = [
   { value: `${tools.length}+`, label: 'Free Tools' },
   { value: String(allGuides.length), label: 'Step-by-Step Guides' },
@@ -112,6 +117,23 @@ const stats = [
       ))}
     </div>
   </section>
+
+  {latestNews.length > 0 && (
+    <section aria-label="Latest health news" class="py-4">
+      <div class="tn-section-head">
+        <div>
+          <p class="tn-eyebrow">ToolNest News</p>
+          <h2 class="mt-1 text-2xl font-bold">Latest Health News</h2>
+        </div>
+        <a href="/news" class="inline-flex items-center gap-1 text-sm font-semibold hover:underline underline-offset-4" style="color:var(--tn-link)">View all news <ArrowRight size={15} /></a>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {latestNews.map(n => (
+          <NewsCard slug={n.id} title={n.data.title} description={n.data.description} category={n.data.category} publishDate={n.data.publishDate} readingTime={readingTimeMinutes(n.body ?? '')} cover={n.data.cover} />
+        ))}
+      </div>
+    </section>
+  )}
 
   <section aria-label="Why choose ToolNest" class="py-10">
     <div class="tn-section-head">

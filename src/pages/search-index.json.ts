@@ -1,11 +1,13 @@
 import type { APIRoute } from 'astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { tools } from '../data/tools';
 import { getCategory } from '../data/categories';
 
 export const prerender = true;
 
-export const GET: APIRoute = () => {
-  const index = tools.map((t) => ({
+export const GET: APIRoute = async () => {
+  const toolItems = tools.map((t) => ({
+    type: 'tool' as const,
     slug: t.slug,
     name: t.name,
     category: t.category,
@@ -14,7 +16,19 @@ export const GET: APIRoute = () => {
     keywords: t.keywords,
     url: `/tools/${t.slug}`,
   }));
-  return new Response(JSON.stringify(index), {
+  const newsItems = (await getCollection('news'))
+    .filter((a: CollectionEntry<'news'>) => !a.data.draft)
+    .map((a: CollectionEntry<'news'>) => ({
+      type: 'news' as const,
+      slug: a.id,
+      name: a.data.title,
+      category: 'news',
+      categoryName: `News · ${a.data.category}`,
+      description: a.data.description,
+      keywords: a.data.tags,
+      url: `/news/${a.id}`,
+    }));
+  return new Response(JSON.stringify([...toolItems, ...newsItems]), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
 };

@@ -145,6 +145,38 @@ try {
   record('7. QR Generator renders + PNG download', qrPixels.darkPixels > 500 && dl !== null,
     `canvas ${qrPixels.w}x${qrPixels.h}, dark pixels=${qrPixels.darkPixels}, download=${dl ? await dl.suggestedFilename() : 'NONE'}`);
 
+  // 14. News listing + category filter
+  await page.goto(BASE + '/news/', { waitUntil: 'networkidle' });
+  const newsCards = await page.locator('[data-news-card]').count();
+  await page.click('[data-news-filter][data-category="Nutrition"]');
+  const visibleNews = await page.locator('[data-news-card]:visible').count();
+  const visibleCats = await page.locator('[data-news-card]:visible').evaluateAll((els) => [...new Set(els.map((e) => e.dataset.category))]);
+  record('14. News listing + Nutrition filter', newsCards === 6 && visibleNews === 2 && visibleCats.length === 1 && visibleCats[0] === 'Nutrition',
+    `cards=${newsCards}, after filter visible=${visibleNews}, categories=${JSON.stringify(visibleCats)}`);
+
+  // 15. News article: disclaimer + NewsArticle schema + share links
+  await page.goto(BASE + '/news/protein-rich-foods-guide/', { waitUntil: 'networkidle' });
+  const disclaimerVisible = await page.locator('aside[aria-label="Health disclaimer"]').isVisible();
+  const ldTypes = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => { try { return JSON.parse(s.textContent)['@type']; } catch { return 'INVALID'; } }));
+  const shareCount = await page.locator('a[aria-label^="Share on"]').count();
+  record('15. News article disclaimer + NewsArticle JSON-LD + share links', disclaimerVisible && ldTypes.includes('NewsArticle') && shareCount === 4,
+    `disclaimer=${disclaimerVisible}, ld types=${JSON.stringify(ldTypes)}, share links=${shareCount}`);
+
+  // 16. Search finds news articles
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.fill('#tool-search', 'protein');
+  await page.waitForSelector('#tool-search-results a[data-search-link]', { timeout: 5000 });
+  const newsHref = await page.getAttribute('#tool-search-results a[data-search-link]', 'href');
+  record('16. Search "protein" → news article first', newsHref === '/news/protein-rich-foods-guide', `first href = ${newsHref}`);
+
+  // 17. News sitemap + RSS endpoints serve valid XML
+  const smRes = await page.request.get(BASE + '/news-sitemap.xml');
+  const smText = await smRes.text();
+  const rssRes = await page.request.get(BASE + '/news/rss.xml');
+  const rssText = await rssRes.text();
+  record('17. News sitemap + RSS XML served', smRes.ok() && smText.includes('xmlns:news') && rssRes.ok() && rssText.includes('<rss version="2.0"') && rssText.includes('<item>'),
+    `sitemap status=${smRes.status()}, news entries=${(smText.match(/<news:news>/g) ?? []).length}, rss status=${rssRes.status()}, rss items=${(rssText.match(/<item>/g) ?? []).length}`);
+
   // ---- fixture PNG generated in-browser ----
   const fixturePage = await ctx.newPage();
   await fixturePage.goto(BASE + '/', { waitUntil: 'domcontentloaded' });

@@ -110,6 +110,41 @@ for (const file of htmlFiles) {
   }
 }
 
+// ---- ToolNest News checks -------------------------------------------------
+// The Google News sitemap and RSS feed are XML endpoints, not HTML pages, so
+// they are not covered by the crawl above; verify them (and the per-article
+// NewsArticle schema + health disclaimer) explicitly.
+const newsSitemapPath = join(dist, 'news-sitemap.xml');
+if (!existsSync(newsSitemapPath)) {
+  problems.push('/news-sitemap.xml: file missing from dist');
+} else {
+  const xml = readFileSync(newsSitemapPath, 'utf8');
+  if (!xml.includes('xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"')) {
+    problems.push('/news-sitemap.xml: missing Google News namespace');
+  }
+  for (const m of xml.matchAll(/<news:publication_date>([^<]+)<\/news:publication_date>/g)) {
+    const ageMs = Date.now() - new Date(m[1]).getTime();
+    if (!(ageMs >= 0 && ageMs <= 48 * 60 * 60 * 1000)) {
+      problems.push(`/news-sitemap.xml: entry dated ${m[1]} is outside the 48-hour Google News window`);
+    }
+  }
+}
+const rssPath = join(dist, 'news', 'rss.xml');
+if (!existsSync(rssPath)) {
+  problems.push('/news/rss.xml: file missing from dist');
+} else {
+  const rss = readFileSync(rssPath, 'utf8');
+  if (!rss.includes('<rss version="2.0"')) problems.push('/news/rss.xml: not an RSS 2.0 document');
+  if (!rss.includes('<item>')) problems.push('/news/rss.xml: contains no items');
+}
+for (const file of htmlFiles) {
+  const page = '/' + file.slice(dist.length + 1).replace(/\\/g, '/');
+  if (!/^\/news\/[^/]+\/index\.html$/.test(page)) continue;
+  const raw = readFileSync(file, 'utf8');
+  if (!raw.includes('"@type":"NewsArticle"')) problems.push(`${page}: missing NewsArticle JSON-LD`);
+  if (!raw.includes('Health disclaimer')) problems.push(`${page}: missing health disclaimer box`);
+}
+
 console.log(`seo-audit: checked ${htmlFiles.length} HTML pages in ${dist}`);
 console.log(`seo-audit: ${titles.size} unique titles, ${descriptions.size} unique descriptions`);
 if (problems.length) {

@@ -1,0 +1,81 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { SITE } from '../../lib/seo';
+import { readingTimeMinutes } from '../../lib/dates';
+import { Facebook, Linkedin, Share2, Twitter, MessageCircle, HeartPulse } from 'lucide-astro';
+
+type NewsEntry = CollectionEntry<'news'>;
+export async function getStaticPaths() {
+  const articles = (await getCollection('news')).filter((a: NewsEntry) => !a.data.draft);
+  return articles.map((entry: NewsEntry) => ({ params: { slug: entry.id }, props: { entry, articles } }));
+}
+const { entry, articles } = Astro.props as { entry: NewsEntry; articles: NewsEntry[] };
+const { Content, headings } = await render(entry);
+const d = entry.data;
+
+const relatedNews = articles
+  .filter((a) => a.id !== entry.id)
+  .map((a) => ({
+    entry: a,
+    score: (a.data.category === d.category ? 2 : 0) + a.data.tags.filter((t: string) => d.tags.includes(t)).length,
+  }))
+  .sort((x, y) => y.score - x.score || +y.entry.data.publishDate - +x.entry.data.publishDate)
+  .slice(0, 3)
+  .map((r) => ({ slug: r.entry.id, title: r.entry.data.title, description: r.entry.data.description, cover: r.entry.data.cover }));
+
+const readingTime = readingTimeMinutes(entry.body ?? '');
+const pageUrl = new URL(`/news/${entry.id}`, SITE.baseUrl).toString();
+const shareText = encodeURIComponent(d.title);
+const shareUrl = encodeURIComponent(pageUrl);
+const shareLinks = [
+  { label: 'Share on X (Twitter)', href: `https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`, Icon: Twitter },
+  { label: 'Share on Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`, Icon: Facebook },
+  { label: 'Share on WhatsApp', href: `https://wa.me/?text=${shareText}%20${shareUrl}`, Icon: MessageCircle },
+  { label: 'Share on LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`, Icon: Linkedin },
+];
+---
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  path={`/news/${entry.id}`}
+  author={d.author}
+  pubDate={d.publishDate}
+  updatedDate={d.updatedDate}
+  readingTime={readingTime}
+  coverImage={d.cover}
+  headings={headings}
+  relatedGuides={relatedNews}
+  sectionLabel="Health News"
+  sectionHref="/news"
+  eyebrow={`ToolNest News · ${d.category}`}
+  schemaType="NewsArticle"
+  relatedBase="/news"
+  relatedLabel="Related Health News"
+  coverNoun="news article"
+>
+  <Content />
+  <Fragment slot="after-body">
+    <div class="mt-10 flex flex-wrap items-center gap-3">
+      <span class="inline-flex items-center gap-2 text-sm font-semibold"><Share2 size={16} aria-hidden="true" /> Share this article</span>
+      {shareLinks.map(({ label, href, Icon }) => (
+        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}
+           class="grid size-10 place-items-center rounded-full border transition hover:bg-[var(--tn-tint)]" style="border-color:var(--tn-border);color:var(--tn-link)">
+          <Icon size={17} />
+        </a>
+      ))}
+    </div>
+    {d.disclaimer && (
+      <aside class="mt-8 rounded-xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)" aria-label="Health disclaimer">
+        <h2 class="flex items-center gap-2 text-base font-semibold"><HeartPulse size={18} style="color:var(--tn-link)" aria-hidden="true" /> Health disclaimer</h2>
+        <p class="mt-2 text-sm leading-relaxed" style="color:var(--tn-muted)">
+          This article is for general information and education only. It is not medical advice, a diagnosis, or a
+          treatment plan, and it is not a substitute for guidance from a qualified doctor, dietitian, or other
+          health professional. Everyone's body, health conditions, and needs are different — please consult a
+          professional before making significant changes to your diet, exercise, or lifestyle, especially if you
+          are pregnant, taking medication, or living with a health condition.
+        </p>
+      </aside>
+    )}
+  </Fragment>
+</ArticleLayout>

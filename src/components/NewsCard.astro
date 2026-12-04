@@ -1,0 +1,34 @@
+---
+import { formatDate } from '../lib/dates';
+import { Clock, Newspaper } from 'lucide-astro';
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  publishDate: Date;
+  readingTime: number;
+  cover?: string;
+  headingLevel?: 2 | 3;
+}
+const { slug, title, description, category, publishDate, readingTime, cover, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+<article class="tn-card-hover group flex h-full flex-col overflow-hidden rounded-2xl border" style="border-color:var(--tn-border);background:var(--tn-surface)">
+  <a href={`/news/${slug}`} class="relative block" tabindex="-1" aria-hidden="true">
+    {cover ? (
+      <img src={cover} alt="" width="1280" height="720" loading="lazy" class="aspect-[16/9] w-full object-cover" />
+    ) : (
+      <span class="tn-thumb tn-band-bg flex aspect-[16/9] w-full items-center justify-center" style="color:#fff"><Newspaper size={44} /></span>
+    )}
+    <span class="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-wide text-white shadow" style="background:var(--tn-blue)">{category}</span>
+  </a>
+  <div class="flex flex-1 flex-col p-5">
+    <Heading class="font-semibold leading-snug"><a href={`/news/${slug}`} class="hover:underline underline-offset-4">{title}</a></Heading>
+    <p class="mt-2 flex-1 text-sm" style="color:var(--tn-muted)">{description}</p>
+    <p class="mt-4 flex items-center gap-1.5 text-xs" style="color:var(--tn-muted)">
+      <span>{formatDate(publishDate)}</span><span aria-hidden="true">·</span>
+      <Clock size={13} aria-hidden="true" /><span>{readingTime} min read</span>
+    </p>
+  </div>
+</article>
