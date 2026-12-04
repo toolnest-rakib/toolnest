@@ -5,6 +5,7 @@ author: "ToolNest Team"
 pubDate: 2026-11-28
 updatedDate: 2026-12-02
 tags: ["everyday", "units"]
+featuredImage: "/images/guides/how-to-convert-units.jpg"
 relatedTools: ["unit-converter"]
 faqs:
   - question: "How do I convert units by hand?"

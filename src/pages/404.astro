@@ -1,6 +1,45 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
+import { popularTools } from '../data/tools';
+import { Home, LayoutGrid, BookOpen } from 'lucide-astro';
+const picks = popularTools.slice(0, 4);
 ---
 <MainLayout title="Page Not Found" description="The page you are looking for could not be found." path="/404">
-  <section class="py-16 text-center"><h1 class="text-4xl font-bold">404 — Page Not Found</h1><p class="mt-3" style="color:var(--tn-muted)">Sorry, that page does not exist.</p><a class="mt-6 inline-block rounded-lg px-5 py-3 text-white" style="background:var(--tn-blue)" href="/">Back to Home</a></section>
+  <section class="tn-hero-bg overflow-hidden rounded-[2rem] px-7 py-12 text-center text-white sm:px-10">
+    <svg class="mx-auto" width="150" height="132" viewBox="0 0 150 132" fill="none" role="img" aria-label="A friendly robot holding a map, looking lost">
+      <line x1="75" y1="18" x2="75" y2="34" stroke="#7FB3FF" stroke-width="4" stroke-linecap="round" />
+      <circle cx="75" cy="12" r="6" fill="#38BDF8" />
+      <rect x="38" y="34" width="74" height="58" rx="16" fill="#FFFFFF" />
+      <rect x="46" y="44" width="58" height="30" rx="12" fill="#0F2040" />
+      <circle cx="64" cy="59" r="5" fill="#38BDF8" />
+      <circle cx="86" cy="59" r="5" fill="#38BDF8" />
+      <path d="M66 84 Q75 79 84 84" stroke="#2563EB" stroke-width="4" stroke-linecap="round" />
+      <rect x="24" y="50" width="12" height="22" rx="6" fill="#7FB3FF" />
+      <rect x="114" y="50" width="12" height="22" rx="6" fill="#7FB3FF" />
+      <path d="M38 78 L16 96" stroke="#7FB3FF" stroke-width="8" stroke-linecap="round" />
+      <path d="M112 78 L126 62" stroke="#7FB3FF" stroke-width="8" stroke-linecap="round" />
+      <rect x="118" y="40" width="26" height="20" rx="3" transform="rotate(14 131 50)" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2.5" />
+      <path d="M124 52 L131 46 L138 54" stroke="#2563EB" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="55" y="98" width="40" height="10" rx="5" fill="#7FB3FF" />
+      <rect x="44" y="112" width="16" height="12" rx="5" fill="#FFFFFF" opacity="0.85" />
+      <rect x="90" y="112" width="16" height="12" rx="5" fill="#FFFFFF" opacity="0.85" />
+    </svg>
+    <p class="tn-gradient-text mt-4 text-7xl font-black tracking-tight sm:text-8xl">404</p>
+    <h1 class="mt-3 text-3xl font-bold">Page Not Found</h1>
+    <p class="mx-auto mt-3 max-w-md leading-relaxed" style="color:#C7D6EE">Sorry, the page you are looking for might have been removed, had its name changed, or is temporarily unavailable.</p>
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <a class="tn-btn-light" href="/"><Home size={16} /> Go Back Home</a>
+      <a class="tn-btn-ghostlight" href="/tools"><LayoutGrid size={16} /> Browse All Tools</a>
+      <a class="tn-btn-ghostlight" href="/guides"><BookOpen size={16} /> Read the Guides</a>
+    </div>
+  </section>
+
+  <section aria-label="Popular tools" class="py-10">
+    <h2 class="text-xl font-bold">Or try one of these popular tools</h2>
+    <div class="mt-4 flex flex-wrap gap-2.5">
+      {picks.map(t => (
+        <a href={`/tools/${t.slug}`} class="rounded-full border px-4 py-2 text-sm font-semibold hover:underline underline-offset-4" style="border-color:var(--tn-border);background:var(--tn-surface);color:var(--tn-link)">{t.name}</a>
+      ))}
+    </div>
+  </section>
 </MainLayout>

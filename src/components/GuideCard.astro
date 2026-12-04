@@ -1,5 +1,6 @@
 ---
 import { formatDate } from '../lib/dates';
+import { BookOpen, Clock } from 'lucide-astro';
 interface Props {
   slug: string;
   title: string;
@@ -7,16 +8,29 @@ interface Props {
   pubDate: Date;
   readingTime: number;
   tags?: string[];
+  cover?: string;
   headingLevel?: 2 | 3;
 }
-const { slug, title, description, pubDate, readingTime, tags = [], headingLevel = 3 } = Astro.props;
+const { slug, title, description, pubDate, readingTime, tags = [], cover, headingLevel = 3 } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 ---
-<article class="rounded-xl border p-5 h-full" style="border-color:var(--tn-border);background:var(--tn-surface)">
-  {tags.length > 0 && (
-    <p class="text-xs font-semibold uppercase tracking-wide" style="color:var(--tn-link)">{tags.join(' · ')}</p>
-  )}
-  <Heading class="mt-1.5 font-semibold"><a href={`/guides/${slug}`} class="hover:underline underline-offset-4">{title}</a></Heading>
-  <p class="mt-2 text-sm" style="color:var(--tn-muted)">{description}</p>
-  <p class="mt-3 text-xs" style="color:var(--tn-muted)">{formatDate(pubDate)} · {readingTime} min read</p>
+<article class="tn-card-hover group flex h-full flex-col overflow-hidden rounded-2xl border" style="border-color:var(--tn-border);background:var(--tn-surface)">
+  <a href={`/guides/${slug}`} class="block" tabindex="-1" aria-hidden="true">
+    {cover ? (
+      <img src={cover} alt="" width="1280" height="720" loading="lazy" class="aspect-[16/9] w-full object-cover" />
+    ) : (
+      <span class="tn-thumb tn-band-bg flex aspect-[16/9] w-full items-center justify-center" style="color:#fff"><BookOpen size={44} /></span>
+    )}
+  </a>
+  <div class="flex flex-1 flex-col p-5">
+    {tags.length > 0 && (
+      <p class="text-xs font-semibold uppercase tracking-wide" style="color:var(--tn-link)">{tags.join(' · ')}</p>
+    )}
+    <Heading class="mt-1.5 font-semibold leading-snug"><a href={`/guides/${slug}`} class="hover:underline underline-offset-4">{title}</a></Heading>
+    <p class="mt-2 flex-1 text-sm" style="color:var(--tn-muted)">{description}</p>
+    <p class="mt-4 flex items-center gap-1.5 text-xs" style="color:var(--tn-muted)">
+      <span>{formatDate(pubDate)}</span><span aria-hidden="true">·</span>
+      <Clock size={13} aria-hidden="true" /><span>{readingTime} min read</span>
+    </p>
+  </div>
 </article>

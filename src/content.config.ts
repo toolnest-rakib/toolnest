@@ -15,7 +15,7 @@ const guides = defineCollection({
     faqs: z
       .array(z.object({ question: z.string(), answer: z.string() }))
       .default([]),
-    /** Optional featured image path. Left unset: no stock/hotlinked images. */
+    /** Optional featured image path (local, self-hosted originals only). */
     featuredImage: z.string().optional(),
   }),
 });

@@ -6,7 +6,10 @@ import { categories } from '../../data/categories';
 ---
 <MainLayout title="Tool Categories" description="Browse ToolNest tools by category: image tools, text tools, developer tools and everyday tools." path="/categories">
   <Breadcrumb items={[{label:'Home',href:'/'},{label:'Categories'}]} />
-  <h1 class="mt-4 text-3xl font-bold">Categories</h1>
-  <p class="mt-2 max-w-2xl" style="color:var(--tn-muted)">Tools are grouped by the job they do, so you can find the right utility quickly.</p>
-  <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{categories.map(c => <CategoryCard category={c} headingLevel={2} />)}</div>
+  <section class="tn-hero-bg mt-4 rounded-[1.6rem] px-7 py-9 text-white sm:px-10">
+    <p class="tn-eyebrow" style="color:#7FB3FF">Find the right tool faster</p>
+    <h1 class="mt-2 text-3xl font-bold sm:text-4xl">Categories</h1>
+    <p class="mt-3 max-w-2xl leading-relaxed" style="color:#C7D6EE">Tools are grouped by the job they do, so you can find the right utility quickly.</p>
+  </section>
+  <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{categories.map(c => <CategoryCard category={c} headingLevel={2} />)}</div>
 </MainLayout>

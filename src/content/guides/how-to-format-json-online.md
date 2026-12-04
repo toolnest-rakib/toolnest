@@ -5,6 +5,7 @@ author: "ToolNest Team"
 pubDate: 2026-11-22
 updatedDate: 2026-11-30
 tags: ["developer", "json"]
+featuredImage: "/images/guides/how-to-format-json-online.jpg"
 relatedTools: ["json-formatter"]
 faqs:
   - question: "What is the difference between formatting and validating JSON?"

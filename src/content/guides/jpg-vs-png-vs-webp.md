@@ -5,6 +5,7 @@ author: "ToolNest Team"
 pubDate: 2026-11-10
 updatedDate: 2026-11-24
 tags: ["images", "formats"]
+featuredImage: "/images/guides/jpg-vs-png-vs-webp.jpg"
 relatedTools: ["image-converter", "image-compressor"]
 faqs:
   - question: "Which format has the best quality?"

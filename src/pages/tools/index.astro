@@ -8,9 +8,12 @@ import { categories, getCategory } from '../../data/categories';
 ---
 <MainLayout title="All Tools" description="Browse all free ToolNest tools: image, text, developer and everyday utilities that run in your browser." path="/tools">
   <Breadcrumb items={[{label:'Home',href:'/'},{label:'All Tools'}]} />
-  <h1 class="mt-4 text-3xl font-bold">All Tools</h1>
-  <p class="mt-2 max-w-2xl" style="color:var(--tn-muted)">Every ToolNest tool is free, needs no sign-up, and processes your data locally in your browser. Search or filter by category to find the right tool.</p>
-  <div class="mt-6"><SearchBar id="tools-search" placeholder="Filter tools… e.g. image, percent, JSON" /></div>
+  <section class="tn-hero-bg mt-4 rounded-[1.6rem] px-7 py-9 text-white sm:px-10">
+    <p class="tn-eyebrow" style="color:#7FB3FF">Free · Private · No sign-up</p>
+    <h1 class="mt-2 text-3xl font-bold sm:text-4xl">All Online Tools</h1>
+    <p class="mt-3 max-w-2xl leading-relaxed" style="color:#C7D6EE">Every ToolNest tool is free, needs no sign-up, and processes your data locally in your browser. Search or filter by category to find the right tool.</p>
+    <div class="mt-6 [&_input]:shadow-lg"><SearchBar id="tools-search" placeholder="Filter tools… e.g. image, percent, JSON" /></div>
+  </section>
 
   <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
     <button type="button" data-filter-btn data-category="all" aria-pressed="true" class="rounded-full border px-4 py-2 text-sm font-medium" style="border-color:var(--tn-border);background:var(--tn-blue);color:#fff">All</button>

@@ -5,6 +5,7 @@ author: "ToolNest Team"
 pubDate: 2026-11-06
 updatedDate: 2026-11-21
 tags: ["images", "resize"]
+featuredImage: "/images/guides/how-to-resize-an-image-online.jpg"
 relatedTools: ["image-resizer", "image-cropper"]
 faqs:
   - question: "What is aspect ratio and why does it matter?"

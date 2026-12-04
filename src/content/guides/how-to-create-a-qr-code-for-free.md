@@ -5,6 +5,7 @@ author: "ToolNest Team"
 pubDate: 2026-11-17
 updatedDate: 2026-11-27
 tags: ["qr codes", "everyday"]
+featuredImage: "/images/guides/how-to-create-a-qr-code-for-free.jpg"
 relatedTools: ["qr-code-generator"]
 faqs:
   - question: "Do QR codes expire?"

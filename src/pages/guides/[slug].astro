@@ -25,7 +25,7 @@ const relatedGuides = guides
   }))
   .sort((a, b) => b.shared - a.shared || +b.entry.data.pubDate - +a.entry.data.pubDate)
   .slice(0, 3)
-  .map((r) => ({ slug: r.entry.id, title: r.entry.data.title, description: r.entry.data.description }));
+  .map((r) => ({ slug: r.entry.id, title: r.entry.data.title, description: r.entry.data.description, cover: r.entry.data.featuredImage }));
 
 const readingTime = readingTimeMinutes(entry.body ?? '');
 ---
@@ -37,6 +37,7 @@ const readingTime = readingTimeMinutes(entry.body ?? '');
   pubDate={d.pubDate}
   updatedDate={d.updatedDate}
   readingTime={readingTime}
+  coverImage={d.featuredImage}
   headings={headings}
   relatedTools={relatedTools}
   relatedGuides={relatedGuides}

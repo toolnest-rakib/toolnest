@@ -39,25 +39,29 @@ const faqJsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
 <ToolLayout title={tool.name} description={tool.description} slug={tool.slug}>
   <script type="application/ld+json" set:html={JSON.stringify(appJsonLd)} />
   <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
-  {cat && <p class="text-sm" style="color:var(--tn-muted)">Category: <a href={`/categories/${cat.slug}`} class="font-medium hover:underline underline-offset-4" style="color:var(--tn-link)">{cat.name}</a> · Added {formatAddedDate(tool.addedAt)}</p>}
+  <div class="flex flex-wrap items-center gap-2 text-sm">
+    {cat && <a href={`/categories/${cat.slug}`} class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold" style="background:var(--tn-tint);color:var(--tn-link)">{cat.name}</a>}
+    <span class="inline-flex items-center rounded-full border px-3 py-1.5" style="border-color:var(--tn-border);color:var(--tn-muted)">Added {formatAddedDate(tool.addedAt)}</span>
+    <span class="inline-flex items-center rounded-full border px-3 py-1.5" style="border-color:var(--tn-border);color:var(--tn-muted)">Free · No sign-up · Runs in your browser</span>
+  </div>
 
   <section aria-label={`${tool.name} tool`} class="mt-6">
     {ToolComponent && <ToolComponent />}
   </section>
 
-  <section aria-label="How to use" class="mt-10">
+  <section aria-label="How to use" class="mt-12">
     <h2 class="text-xl font-bold">How to use the {tool.name}</h2>
-    <ol class="mt-4 space-y-3 list-none p-0">
+    <ol class="mt-4 grid gap-4 list-none p-0 sm:grid-cols-2">
       {tool.howTo.map((step, i) => (
-        <li class="flex gap-3"><span class="grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold text-white" style="background:var(--tn-blue)">{i + 1}</span><span class="pt-0.5">{step}</span></li>
+        <li class="flex gap-3.5 rounded-2xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><span class="grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold text-white" style="background:linear-gradient(135deg,var(--tn-navy),var(--tn-blue))">{i + 1}</span><span class="pt-1 text-[0.95rem] leading-relaxed">{step}</span></li>
       ))}
     </ol>
   </section>
 
-  <section aria-label="Features" class="mt-10">
+  <section aria-label="Features" class="mt-12">
     <h2 class="text-xl font-bold">Features</h2>
-    <ul class="mt-4 space-y-2 list-none p-0">
-      {tool.features.map(f => <li class="flex gap-2.5"><span class="mt-0.5 shrink-0" style="color:var(--tn-link)"><Check size={18} /></span><span>{f}</span></li>)}
+    <ul class="mt-4 grid gap-3 list-none p-0 sm:grid-cols-2">
+      {tool.features.map(f => <li class="flex gap-2.5 rounded-2xl border p-4" style="border-color:var(--tn-border);background:var(--tn-surface)"><span class="mt-0.5 shrink-0" style="color:var(--tn-link)"><Check size={18} /></span><span class="text-[0.95rem] leading-relaxed">{f}</span></li>)}
     </ul>
   </section>
 

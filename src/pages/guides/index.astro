@@ -11,8 +11,11 @@ const guides: CollectionEntry<'guides'>[] = (await getCollection('guides')).sort
 ---
 <MainLayout title="Guides & Articles" description="Practical guides and tutorials from ToolNest on images, text, JSON, QR codes, percentages, age and unit conversion." path="/guides">
   <Breadcrumb items={[{label:'Home',href:'/'},{label:'Guides & Articles'}]} />
-  <h1 class="mt-4 text-3xl font-bold">Guides &amp; Articles</h1>
-  <p class="mt-2 max-w-2xl" style="color:var(--tn-muted)">Step-by-step guides that explain the ideas behind our tools, so you can solve the problem yourself — with or without ToolNest.</p>
+  <section class="tn-hero-bg mt-4 rounded-[1.6rem] px-7 py-9 text-white sm:px-10">
+    <p class="tn-eyebrow" style="color:#7FB3FF">Learn step by step</p>
+    <h1 class="mt-2 text-3xl font-bold sm:text-4xl">Guides &amp; Articles</h1>
+    <p class="mt-3 max-w-2xl leading-relaxed" style="color:#C7D6EE">Step-by-step guides that explain the ideas behind our tools, so you can solve the problem yourself — with or without ToolNest.</p>
+  </section>
   <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {guides.map((g) => (
       <GuideCard
@@ -22,6 +25,7 @@ const guides: CollectionEntry<'guides'>[] = (await getCollection('guides')).sort
         pubDate={g.data.pubDate}
         readingTime={readingTimeMinutes(g.body ?? '')}
         tags={g.data.tags}
+        cover={g.data.featuredImage}
         headingLevel={2}
       />
     ))}

@@ -1,13 +1,22 @@
 ---
 import MainLayout from './MainLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
+import { ShieldCheck } from 'lucide-astro';
 interface Props { title: string; description: string; path: string; crumb: string }
 const { title, description, path, crumb } = Astro.props;
 ---
 <MainLayout title={title} description={description} path={path}>
   <Breadcrumb items={[{label:'Home',href:'/'},{label:crumb}]} />
-  <article class="prose-tn mt-4 max-w-3xl">
-    <h1 class="text-3xl font-bold">{title}</h1>
+  <section class="tn-hero-bg mt-4 rounded-[1.6rem] px-7 py-9 text-white sm:px-10">
+    <div class="flex items-center gap-4">
+      <span class="tn-icon-badge size-13 shrink-0 rounded-2xl" style="background:rgb(255 255 255 / .14);border:1px solid rgb(255 255 255 / .3);box-shadow:none;width:3.25rem;height:3.25rem"><ShieldCheck size={24} /></span>
+      <div>
+        <h1 class="text-3xl font-bold sm:text-4xl">{title}</h1>
+        <p class="mt-1.5 max-w-2xl leading-relaxed" style="color:#C7D6EE">{description}</p>
+      </div>
+    </div>
+  </section>
+  <article class="prose-tn mt-8 max-w-3xl">
     <slot />
   </article>
 </MainLayout>

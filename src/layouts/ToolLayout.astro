@@ -3,13 +3,23 @@ import MainLayout from './MainLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import RelatedTools from '../components/RelatedTools.astro';
 import AdSlot from '../components/AdSlot.astro';
+import ToolIcon from '../components/ToolIcon.astro';
+import { getTool } from '../data/tools';
 interface Props { title: string; description: string; slug: string; path?: string }
 const { title, description, slug, path } = Astro.props;
+const tool = getTool(slug);
 ---
 <MainLayout title={title} description={description} path={path ?? `/tools/${slug}`}>
   <Breadcrumb items={[{label:'Home',href:'/'},{label:'Tools',href:'/tools'},{label:title}]} />
-  <h1 class="mt-4 text-3xl font-bold">{title}</h1>
-  <p class="mt-2" style="color:var(--tn-muted)">{description}</p>
+  <section class={`tn-thumb mt-4 rounded-[1.6rem] px-7 py-8 text-white sm:px-10 ${tool ? `tn-cat-${tool.category}` : 'tn-hero-bg'}`}>
+    <div class="relative z-10 flex flex-wrap items-center gap-5">
+      <span class="tn-icon-badge size-16 shrink-0 rounded-2xl" style="background:rgb(255 255 255 / .16);border:1px solid rgb(255 255 255 / .35);box-shadow:none"><ToolIcon toolSlug={slug} size={30} /></span>
+      <div class="min-w-0">
+        <h1 class="text-3xl font-bold sm:text-4xl">{title}</h1>
+        <p class="mt-2 max-w-2xl leading-relaxed" style="color:#EAF2FF">{description}</p>
+      </div>
+    </div>
+  </section>
   <div class="mt-6"><slot /></div>
   {/* Future ad position: below all tool content incl. FAQ, far from tool controls and download buttons. Disabled — renders nothing. */}
   <div class="mt-16"><AdSlot placement="tool-page" format="auto" /></div>

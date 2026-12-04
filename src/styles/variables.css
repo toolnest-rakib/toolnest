@@ -1,10 +1,14 @@
 :root{
-  --tn-navy:#0F2040; --tn-blue:#2563EB; --tn-accent:#3B82F6; --tn-gray:#F3F5F8;
+  --tn-navy:#0F2040; --tn-navy-deep:#0A1830; --tn-blue:#2563EB; --tn-accent:#3B82F6; --tn-sky:#38BDF8; --tn-gray:#F3F5F8;
   --tn-bg:#ffffff; --tn-surface:#ffffff; --tn-text:#0F2040; --tn-muted:#5B6B82; --tn-border:#E2E8F0;
   --tn-link:#2563EB;
+  --tn-tint:#EEF4FF;
+  --tn-shadow:0 14px 30px -12px rgb(15 32 64 / .22);
 }
 [data-theme="dark"]{
   --tn-bg:#0B1526; --tn-surface:#12233F; --tn-text:#EAF0F8; --tn-muted:#9FB0C6; --tn-border:#22385C;
+  --tn-tint:#13294B;
+  --tn-shadow:0 14px 30px -12px rgb(0 0 0 / .55);
   /* Lighter link blue for dark surfaces: #2563EB is only 3.5:1 on the dark
      background (below WCAG AA for text); #60A5FA measures 6.2–7.2:1. */
   --tn-link:#60A5FA;

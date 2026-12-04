@@ -8,17 +8,17 @@ const links = [
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
 ---
-<header class="border-b" style="border-color:var(--tn-border);background:var(--tn-surface)">
+<header class="sticky top-0 z-40 border-b shadow-[0_6px_24px_-18px_rgb(15_32_64/.45)]" style="border-color:var(--tn-border);background:var(--tn-surface)">
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-    <a href="/" class="flex items-center gap-2 font-bold text-lg" aria-label="ToolNest home">
-      <span class="grid size-9 place-items-center rounded-lg text-white" style="background:var(--tn-navy)"><Wrench size={18} /></span>
-      ToolNest
+    <a href="/" class="flex items-center gap-2.5 font-bold text-lg" aria-label="ToolNest home">
+      <span class="tn-icon-badge size-9 rounded-lg"><Wrench size={18} /></span>
+      <span>Tool<span style="color:var(--tn-link)">Nest</span></span>
     </a>
-    <nav class="hidden md:flex gap-5 text-sm" aria-label="Primary">
+    <nav class="hidden md:flex gap-1.5 text-sm" aria-label="Primary">
       {links.map(l => (
         <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}
-           class={isActive(l.href) ? 'font-semibold underline underline-offset-4' : 'hover:underline underline-offset-4'}
-           style={isActive(l.href) ? 'color:var(--tn-link)' : undefined}>{l.label}</a>
+           class={`rounded-full px-3.5 py-2 ${isActive(l.href) ? 'font-semibold text-white' : 'hover:bg-[var(--tn-tint)]'}`}
+           style={isActive(l.href) ? 'background:var(--tn-blue)' : undefined}>{l.label}</a>
       ))}
     </nav>
     <div class="flex items-center gap-2">
@@ -34,7 +34,7 @@ const isActive = (href: string) => href === '/' ? path === '/' : path === href |
       {links.map(l => (
         <li><a href={l.href} data-mobile-link aria-current={isActive(l.href) ? 'page' : undefined}
                class={`block rounded-lg px-3 py-2.5 ${isActive(l.href) ? 'font-semibold' : ''}`}
-               style={isActive(l.href) ? 'color:var(--tn-link);background:var(--tn-soft,#eef2f7)' : undefined}>{l.label}</a></li>
+               style={isActive(l.href) ? 'color:var(--tn-link);background:var(--tn-tint)' : undefined}>{l.label}</a></li>
       ))}
     </ul>
   </nav>

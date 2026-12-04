@@ -8,8 +8,8 @@ import CategoryCard from '../components/CategoryCard.astro';
 import ToolCard from '../components/ToolCard.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { categories } from '../data/categories';
-import { popularTools, recentTools } from '../data/tools';
-import { ShieldCheck, Zap, UserX, Wallet } from 'lucide-astro';
+import { popularTools, recentTools, tools } from '../data/tools';
+import { ShieldCheck, Zap, UserX, Wallet, ArrowRight, BookOpen, LayoutGrid, Sparkles } from 'lucide-astro';
 const popular = popularTools;
 const recent = recentTools.slice(0, 4);
 const faqs = [
@@ -21,65 +21,133 @@ const faqs = [
   { q: 'How do I suggest a new tool?', a: 'Visit the Contact page. Suggestions for useful everyday tools are welcome and help decide what gets built next.' },
 ];
 const faqJsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
-const featuredGuides: CollectionEntry<'guides'>[] = (await getCollection('guides'))
-  .sort((a: CollectionEntry<'guides'>, b: CollectionEntry<'guides'>) => +b.data.pubDate - +a.data.pubDate)
-  .slice(0, 3);
+const allGuides: CollectionEntry<'guides'>[] = (await getCollection('guides'))
+  .sort((a: CollectionEntry<'guides'>, b: CollectionEntry<'guides'>) => +b.data.pubDate - +a.data.pubDate);
+const featuredGuides = allGuides.slice(0, 3);
+const stats = [
+  { value: `${tools.length}+`, label: 'Free Tools' },
+  { value: String(allGuides.length), label: 'Step-by-Step Guides' },
+  { value: String(categories.length), label: 'Tool Categories' },
+  { value: '100%', label: 'Free — No Sign-Up' },
+];
 ---
 <MainLayout title="Free Online Tools" description="Discover free, fast and easy-to-use online tools designed to make your everyday work simpler." path="/">
   <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
-  <section class="py-10 text-center">
-    <p class="text-sm font-semibold tracking-wide" style="color:var(--tn-link)">Simple Tools. Smarter Work.</p>
-    <h1 class="mt-3 text-4xl sm:text-5xl font-bold">Everything You Need, All in One Place.</h1>
-    <p class="mx-auto mt-4 max-w-2xl" style="color:var(--tn-muted)">Discover free, fast and easy-to-use online tools designed to make your everyday work simpler.</p>
-    <div class="mt-8"><SearchBar /></div>
-    <p class="mt-3 text-xs" style="color:var(--tn-muted)">Start typing to search by tool name, category or keyword. Press Enter to open the top match.</p>
+
+  <section class="tn-hero-bg overflow-hidden rounded-[2rem] text-white shadow-[var(--tn-shadow)]">
+    <div class="grid items-center gap-8 p-7 sm:p-10 lg:grid-cols-2 lg:gap-10">
+      <div>
+        <p class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold tracking-wide" style="background:rgb(255 255 255 / .12);border:1px solid rgb(255 255 255 / .25)"><Sparkles size={13} /> Simple Tools. Smarter Work.</p>
+        <h1 class="mt-4 text-4xl font-bold leading-[1.08] sm:text-5xl">Everything You Need, <span class="tn-gradient-text">All in One Place.</span></h1>
+        <p class="mt-4 max-w-lg leading-relaxed" style="color:#C7D6EE">Discover free, fast and easy-to-use online tools designed to make your everyday work simpler — right in your browser, with nothing to install and nothing uploaded.</p>
+        <div class="mt-7 [&_input]:shadow-lg"><SearchBar /></div>
+        <p class="mt-3 text-xs" style="color:#9FB0C6">Start typing to search by tool name, category or keyword. Press Enter to open the top match.</p>
+        <div class="mt-6 flex flex-wrap gap-2">
+          {categories.map(c => <a class="tn-chip" href={`/categories/${c.slug}`}>{c.name}</a>)}
+        </div>
+      </div>
+      <div class="relative">
+        <img src="/images/hero.jpg" alt="A professional working at a laptop in a bright modern workspace" width="1600" height="900" class="aspect-[16/10] w-full rounded-2xl object-cover shadow-2xl lg:aspect-auto lg:h-full" style="border:1px solid rgb(255 255 255 / .25)" fetchpriority="high" />
+        <div class="absolute -bottom-4 left-4 flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold shadow-xl" style="background:var(--tn-surface);color:var(--tn-text)">
+          <ShieldCheck size={19} style="color:var(--tn-link)" /> Private by design — files never leave your device
+        </div>
+      </div>
+    </div>
+    <dl class="grid grid-cols-2 gap-px lg:grid-cols-4" style="background:rgb(255 255 255 / .14);border-top:1px solid rgb(255 255 255 / .14)">
+      {stats.map(s => (
+        <div class="px-6 py-5 text-center" style="background:rgb(10 24 48 / .45)">
+          <dd class="text-3xl font-bold">{s.value}</dd>
+          <dt class="mt-1 text-xs font-semibold uppercase tracking-wider" style="color:#9FB0C6">{s.label}</dt>
+        </div>
+      ))}
+    </dl>
   </section>
 
-  <section aria-label="Popular tools" class="py-8">
-    <div class="mb-5 flex items-baseline justify-between gap-4">
-      <h2 class="text-2xl font-bold">Popular Tools</h2>
-      <a href="/tools" class="text-sm font-medium hover:underline underline-offset-4" style="color:var(--tn-link)">View all tools</a>
+  <section aria-label="Browse by category" class="py-10">
+    <div class="tn-section-head">
+      <div>
+        <p class="tn-eyebrow">Categories</p>
+        <h2 class="mt-1 text-2xl font-bold">Browse by Categories</h2>
+      </div>
+      <a href="/categories" class="inline-flex items-center gap-1 text-sm font-semibold hover:underline underline-offset-4" style="color:var(--tn-link)">All categories <ArrowRight size={15} /></a>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{categories.map(c => <CategoryCard category={c} />)}</div>
+  </section>
+
+  <section aria-label="Popular tools" class="py-4">
+    <div class="tn-section-head">
+      <div>
+        <p class="tn-eyebrow">Most used</p>
+        <h2 class="mt-1 text-2xl font-bold">Popular Tools</h2>
+      </div>
+      <a href="/tools" class="inline-flex items-center gap-1 text-sm font-semibold hover:underline underline-offset-4" style="color:var(--tn-link)">View all tools <ArrowRight size={15} /></a>
     </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{popular.map(t => <ToolCard tool={t} />)}</div>
   </section>
 
-  <section aria-label="Browse by category" class="py-8">
-    <h2 class="text-2xl font-bold mb-5">Browse by Categories</h2>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{categories.map(c => <CategoryCard category={c} />)}</div>
-  </section>
-
-  <section aria-label="Recently added tools" class="py-8">
-    <h2 class="text-2xl font-bold mb-5">Recently Added Tools</h2>
+  <section aria-label="Recently added tools" class="py-10">
+    <div class="tn-section-head">
+      <div>
+        <p class="tn-eyebrow">Fresh additions</p>
+        <h2 class="mt-1 text-2xl font-bold">Recently Added Tools</h2>
+      </div>
+    </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{recent.map(t => <ToolCard tool={t} />)}</div>
   </section>
 
   {/* Future ad position: in-content, between sections, away from the hero search and all buttons. Disabled — renders nothing. */}
   <div class="my-4"><AdSlot placement="homepage-content" format="auto" /></div>
 
-  <section aria-label="Featured guides" class="py-8">
-    <div class="mb-5 flex items-baseline justify-between gap-4">
-      <h2 class="text-2xl font-bold">Featured Guides</h2>
-      <a href="/guides" class="text-sm font-medium hover:underline underline-offset-4" style="color:var(--tn-link)">View all guides</a>
+  <section aria-label="Latest articles" class="py-4">
+    <div class="tn-section-head">
+      <div>
+        <p class="tn-eyebrow">Guides &amp; articles</p>
+        <h2 class="mt-1 text-2xl font-bold">Latest Articles</h2>
+      </div>
+      <a href="/guides" class="inline-flex items-center gap-1 text-sm font-semibold hover:underline underline-offset-4" style="color:var(--tn-link)">View all guides <ArrowRight size={15} /></a>
     </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {featuredGuides.map(g => (
-        <GuideCard slug={g.id} title={g.data.title} description={g.data.description} pubDate={g.data.pubDate} readingTime={readingTimeMinutes(g.body ?? '')} tags={g.data.tags} />
+        <GuideCard slug={g.id} title={g.data.title} description={g.data.description} pubDate={g.data.pubDate} readingTime={readingTimeMinutes(g.body ?? '')} tags={g.data.tags} cover={g.data.featuredImage} />
       ))}
     </div>
   </section>
 
-  <section aria-label="Why choose ToolNest" class="py-8">
-    <h2 class="text-2xl font-bold mb-5">Why Choose ToolNest</h2>
+  <section aria-label="Why choose ToolNest" class="py-10">
+    <div class="tn-section-head">
+      <div>
+        <p class="tn-eyebrow">Why ToolNest</p>
+        <h2 class="mt-1 text-2xl font-bold">Why Choose ToolNest</h2>
+      </div>
+    </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <article class="rounded-xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><ShieldCheck size={22} /><h3 class="mt-3 font-semibold">Private by design</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">Tools process your files and text locally in your browser. Nothing is uploaded to a server.</p></article>
-      <article class="rounded-xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><Wallet size={22} /><h3 class="mt-3 font-semibold">Free to use</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">Every tool is free, with no premium tier hiding the features you actually need.</p></article>
-      <article class="rounded-xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><UserX size={22} /><h3 class="mt-3 font-semibold">No sign-up</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">No accounts, no passwords, no email required. Open a tool and get your task done.</p></article>
-      <article class="rounded-xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><Zap size={22} /><h3 class="mt-3 font-semibold">Fast and lightweight</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">Static pages with minimal JavaScript, so tools load quickly even on slow connections.</p></article>
+      <article class="tn-card-hover rounded-2xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><span class="tn-icon-badge size-11"><ShieldCheck size={21} /></span><h3 class="mt-3.5 font-semibold">Private by design</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">Tools process your files and text locally in your browser. Nothing is uploaded to a server.</p></article>
+      <article class="tn-card-hover rounded-2xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><span class="tn-icon-badge size-11"><Wallet size={21} /></span><h3 class="mt-3.5 font-semibold">Free to use</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">Every tool is free, with no premium tier hiding the features you actually need.</p></article>
+      <article class="tn-card-hover rounded-2xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><span class="tn-icon-badge size-11"><UserX size={21} /></span><h3 class="mt-3.5 font-semibold">No sign-up</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">No accounts, no passwords, no email required. Open a tool and get your task done.</p></article>
+      <article class="tn-card-hover rounded-2xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)"><span class="tn-icon-badge size-11"><Zap size={21} /></span><h3 class="mt-3.5 font-semibold">Fast and lightweight</h3><p class="mt-2 text-sm" style="color:var(--tn-muted)">Static pages with minimal JavaScript, so tools load quickly even on slow connections.</p></article>
     </div>
   </section>
 
-  <section aria-label="Frequently asked questions" class="py-8">
-    <h2 class="text-2xl font-bold mb-5">Frequently Asked Questions</h2>
+  <section aria-label="Explore the guides" class="tn-band-bg overflow-hidden rounded-[2rem] text-white">
+    <div class="flex flex-col items-start gap-6 p-7 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+      <div class="max-w-xl">
+        <h2 class="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><BookOpen size={28} aria-hidden="true" /> Learn the method behind every tool</h2>
+        <p class="mt-3 leading-relaxed" style="color:#C7D6EE">Our guides explain each topic step by step — how compression, percentages, QR codes and more actually work — so you can solve the problem yourself, with or without ToolNest.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/guides" class="tn-btn-light">Read the guides <ArrowRight size={16} /></a>
+        <a href="/tools" class="tn-btn-ghostlight"><LayoutGrid size={16} /> Browse all tools</a>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Frequently asked questions" class="py-10">
+    <div class="tn-section-head">
+      <div>
+        <p class="tn-eyebrow">Good to know</p>
+        <h2 class="mt-1 text-2xl font-bold">Frequently Asked Questions</h2>
+      </div>
+    </div>
     <div class="space-y-3">
       {faqs.map(f => (
         <details class="rounded-xl border px-5 py-4" style="border-color:var(--tn-border);background:var(--tn-surface)">

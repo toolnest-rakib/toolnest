@@ -5,6 +5,7 @@ author: "ToolNest Team"
 pubDate: 2026-11-24
 updatedDate: 2026-12-01
 tags: ["maths", "everyday"]
+featuredImage: "/images/guides/how-to-calculate-percentages.jpg"
 relatedTools: ["percentage-calculator"]
 faqs:
   - question: "How do I find a percentage of a number?"

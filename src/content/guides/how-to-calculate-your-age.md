@@ -5,6 +5,7 @@ author: "ToolNest Team"
 pubDate: 2026-11-26
 updatedDate: 2026-12-02
 tags: ["everyday", "dates"]
+featuredImage: "/images/guides/how-to-calculate-your-age.jpg"
 relatedTools: ["age-calculator"]
 faqs:
   - question: "Why is age not just the current year minus the birth year?"

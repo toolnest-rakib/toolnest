@@ -5,6 +5,7 @@ author: "ToolNest Team"
 pubDate: 2026-11-13
 updatedDate: 2026-11-25
 tags: ["images", "formats", "webp"]
+featuredImage: "/images/guides/how-to-convert-images-to-webp.jpg"
 relatedTools: ["image-converter", "image-compressor"]
 faqs:
   - question: "Will converting to WebP reduce quality?"

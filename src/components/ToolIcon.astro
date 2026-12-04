@@ -1,0 +1,37 @@
+---
+import {
+  FileImage, Scaling, RefreshCw, Crop, FileText, CaseSensitive, ChartColumn,
+  Braces, QrCode, Percent, CalendarDays, Ruler, Image, Type, Code, Wrench, BookOpen,
+} from 'lucide-astro';
+
+const toolIcons: Record<string, any> = {
+  'image-compressor': FileImage,
+  'image-resizer': Scaling,
+  'image-converter': RefreshCw,
+  'image-cropper': Crop,
+  'word-counter': FileText,
+  'case-converter': CaseSensitive,
+  'text-analyzer': ChartColumn,
+  'json-formatter': Braces,
+  'qr-code-generator': QrCode,
+  'percentage-calculator': Percent,
+  'age-calculator': CalendarDays,
+  'unit-converter': Ruler,
+};
+const categoryIcons: Record<string, any> = {
+  'image-tools': Image,
+  'text-tools': Type,
+  'developer-tools': Code,
+  'everyday-tools': Wrench,
+};
+
+interface Props {
+  toolSlug?: string;
+  categorySlug?: string;
+  size?: number;
+  className?: string;
+}
+const { toolSlug, categorySlug, size = 22, className } = Astro.props;
+const Icon = (toolSlug && toolIcons[toolSlug]) || (categorySlug && categoryIcons[categorySlug]) || BookOpen;
+---
+<Icon size={size} className={className} aria-hidden="true" />

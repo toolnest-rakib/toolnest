@@ -5,6 +5,7 @@ import ToolCard from '../../components/ToolCard.astro';
 import CategoryCard from '../../components/CategoryCard.astro';
 import { categories } from '../../data/categories';
 import { getToolsByCategory } from '../../data/tools';
+import ToolIcon from '../../components/ToolIcon.astro';
 export function getStaticPaths() { return categories.map(c => ({ params: { slug: c.slug }, props: { category: c } })); }
 const { category } = Astro.props;
 const catTools = getToolsByCategory(category.slug);
@@ -12,9 +13,14 @@ const related = categories.filter(c => c.slug !== category.slug);
 ---
 <MainLayout title={category.name} description={category.description} path={`/categories/${category.slug}`}>
   <Breadcrumb items={[{label:'Home',href:'/'},{label:'Categories',href:'/categories'},{label:category.name}]} />
-  <h1 class="mt-4 text-3xl font-bold">{category.name}</h1>
-  <p class="mt-2 max-w-2xl" style="color:var(--tn-muted)">{category.description} All {catTools.length} tools in this category are free, need no sign-up, and run locally in your browser.</p>
-  <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{catTools.map(t => <ToolCard tool={t} headingLevel={2} />)}</div>
+  <section class={`tn-thumb mt-4 flex items-center gap-5 rounded-[1.6rem] px-7 py-8 text-white sm:px-10 tn-cat-${category.slug}`}>
+    <span class="tn-icon-badge relative z-10 size-16 shrink-0 rounded-2xl" style="background:rgb(255 255 255 / .16);border:1px solid rgb(255 255 255 / .35);box-shadow:none"><ToolIcon categorySlug={category.slug} size={30} /></span>
+    <div class="relative z-10">
+      <h1 class="text-3xl font-bold sm:text-4xl">{category.name}</h1>
+      <p class="mt-2 max-w-2xl leading-relaxed" style="color:#EAF2FF">{category.description} All {catTools.length} tools in this category are free, need no sign-up, and run locally in your browser.</p>
+    </div>
+  </section>
+  <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{catTools.map(t => <ToolCard tool={t} headingLevel={2} />)}</div>
   <section aria-label="Related categories" class="mt-12">
     <h2 class="text-xl font-bold mb-4">Related Categories</h2>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{related.map(c => <CategoryCard category={c} />)}</div>

@@ -5,6 +5,7 @@ author: "ToolNest Team"
 pubDate: 2026-11-03
 updatedDate: 2026-11-20
 tags: ["images", "compression"]
+featuredImage: "/images/guides/how-to-compress-images-without-losing-quality.jpg"
 relatedTools: ["image-compressor", "image-converter"]
 faqs:
   - question: "Can I compress an image with zero quality loss?"

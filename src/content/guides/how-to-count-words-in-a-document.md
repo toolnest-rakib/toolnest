@@ -5,6 +5,7 @@ author: "ToolNest Team"
 pubDate: 2026-11-19
 updatedDate: 2026-11-28
 tags: ["writing", "text"]
+featuredImage: "/images/guides/how-to-count-words-in-a-document.jpg"
 relatedTools: ["word-counter", "text-analyzer"]
 faqs:
   - question: "Do numbers count as words?"
