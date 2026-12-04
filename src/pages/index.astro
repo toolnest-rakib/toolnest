@@ -4,6 +4,8 @@ import MainLayout from '../layouts/MainLayout.astro';
 import SearchBar from '../components/SearchBar.astro';
 import GuideCard from '../components/GuideCard.astro';
 import NewsCard from '../components/NewsCard.astro';
+import AppCard from '../components/AppCard.astro';
+import { featuredApps } from '../data/apps';
 import { readingTimeMinutes } from '../lib/dates';
 import CategoryCard from '../components/CategoryCard.astro';
 import ToolCard from '../components/ToolCard.astro';
@@ -131,6 +133,21 @@ const stats = [
         {latestNews.map(n => (
           <NewsCard slug={n.id} title={n.data.title} description={n.data.description} category={n.data.category} publishDate={n.data.publishDate} readingTime={readingTimeMinutes(n.body ?? '')} cover={n.data.cover} />
         ))}
+      </div>
+    </section>
+  )}
+
+  {featuredApps.length > 0 && (
+    <section aria-label="Featured free apps" class="py-4">
+      <div class="tn-section-head">
+        <div>
+          <p class="tn-eyebrow">Free Apps</p>
+          <h2 class="mt-1 text-2xl font-bold">Featured Free Apps</h2>
+        </div>
+        <a href="/apps" class="inline-flex items-center gap-1 text-sm font-semibold hover:underline underline-offset-4" style="color:var(--tn-link)">View all free apps <ArrowRight size={15} /></a>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {featuredApps.slice(0, 4).map(a => <AppCard app={a} />)}
       </div>
     </section>
   )}

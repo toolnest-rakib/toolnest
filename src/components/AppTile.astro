@@ -1,0 +1,21 @@
+---
+/**
+ * Initial-letter tile for an app — a styled monogram in the brand palette.
+ * We deliberately do NOT use the apps' official icons or logos.
+ */
+interface Props { name: string; size?: 'md' | 'lg' }
+const { name, size = 'md' } = Astro.props;
+const words = name.replace(/[^A-Za-z ]/g, ' ').trim().split(/\s+/).filter(Boolean);
+const initials = (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? 'A').slice(0, 2)).toUpperCase();
+// Deterministic palette variant per app name (all within the brand blues).
+const variants = [
+  'linear-gradient(135deg,var(--tn-navy),var(--tn-blue))',
+  'linear-gradient(135deg,var(--tn-blue),var(--tn-sky))',
+  'linear-gradient(135deg,var(--tn-navy-deep),var(--tn-accent))',
+];
+let hash = 0;
+for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+const bg = variants[hash % variants.length];
+const box = size === 'lg' ? 'size-20 rounded-2xl text-3xl' : 'size-11 rounded-xl text-base';
+---
+<span class={`grid shrink-0 place-items-center font-bold text-white shadow ${box}`} style={`background:${bg}`} aria-hidden="true">{initials}</span>

@@ -1,0 +1,24 @@
+---
+import type { FreeApp } from '../data/apps';
+import AppTile from './AppTile.astro';
+import { ArrowRight, BadgeCheck } from 'lucide-astro';
+interface Props { app: FreeApp; headingLevel?: 2 | 3 }
+const { app, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+<article class="tn-card-hover group flex h-full flex-col rounded-2xl border p-5" style="border-color:var(--tn-border);background:var(--tn-surface)">
+  <div class="flex items-start gap-3.5">
+    <AppTile name={app.name} />
+    <div class="min-w-0">
+      <p class="text-xs font-semibold uppercase tracking-wide" style="color:var(--tn-link)">{app.category}</p>
+      <Heading class="mt-0.5 font-semibold leading-snug"><a href={`/apps/${app.slug}`} class="hover:underline underline-offset-4">{app.name}</a></Heading>
+    </div>
+  </div>
+  <p class="mt-3 flex-1 text-sm" style="color:var(--tn-muted)">{app.tagline}</p>
+  <div class="mt-4 flex items-center justify-between gap-3">
+    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-wide" style="background:var(--tn-tint);color:var(--tn-link)">
+      <BadgeCheck size={12} aria-hidden="true" /> {app.licenseLabel} · Free
+    </span>
+    <a href={`/apps/${app.slug}`} class="inline-flex items-center gap-1 text-sm font-semibold" style="color:var(--tn-link)" aria-label={`View ${app.name} details and official download links`}>Details <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" /></a>
+  </div>
+</article>

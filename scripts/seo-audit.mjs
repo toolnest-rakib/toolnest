@@ -145,6 +145,46 @@ for (const file of htmlFiles) {
   if (!raw.includes('Health disclaimer')) problems.push(`${page}: missing health disclaimer box`);
 }
 
+// ---- ToolNest Free Apps checks --------------------------------------------
+// The apps directory must never link to APK files or unofficial download
+// sites: every external link on an app detail page must point to Google
+// Play, F-Droid, or the official website of a listed app. Detail pages must
+// also carry SoftwareApplication JSON-LD and the download-safety message.
+const APP_ALLOWED_HOSTS = new Set([
+  'play.google.com', 'f-droid.org',
+  'www.videolan.org', 'www.mozilla.org', 'signal.org', 'k9mail.app',
+  'www.keepassdx.com', 'getaegis.app', 'antennapod.org', 'osmand.net',
+  'kdeconnect.kde.org', 'syncthing.net', 'termux.dev',
+]);
+const appsIndexPath = join(dist, 'apps', 'index.html');
+if (!existsSync(appsIndexPath)) {
+  problems.push('/apps: listing page missing from dist');
+} else if (!readFileSync(appsIndexPath, 'utf8').includes('"@type":"ItemList"')) {
+  problems.push('/apps: missing ItemList JSON-LD');
+}
+for (const file of htmlFiles) {
+  const page = '/' + file.slice(dist.length + 1).replace(/\\/g, '/');
+  if (!/^\/apps\/[^/]+\/index\.html$/.test(page)) continue;
+  const raw = readFileSync(file, 'utf8');
+  if (!raw.includes('"@type":"SoftwareApplication"')) problems.push(`${page}: missing SoftwareApplication JSON-LD`);
+  if (!raw.includes('Only download apps from official sources')) problems.push(`${page}: missing download-safety message`);
+  const doc = raw
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+  for (const m of doc.matchAll(/<a\b[^>]*?\bhref="([^"]+)"/gi)) {
+    const url = m[1];
+    if (/\.apk($|[?#])/i.test(url)) {
+      problems.push(`${page}: links directly to an APK file — ${url}`);
+      continue;
+    }
+    if (/^https:\/\//i.test(url)) {
+      let host = '';
+      try { host = new URL(url).hostname; } catch { /* unparseable URL: reported by nothing else, skip */ }
+      if (host && !APP_ALLOWED_HOSTS.has(host)) problems.push(`${page}: external link to non-official host ${host} — ${url}`);
+    }
+  }
+}
+
 console.log(`seo-audit: checked ${htmlFiles.length} HTML pages in ${dist}`);
 console.log(`seo-audit: ${titles.size} unique titles, ${descriptions.size} unique descriptions`);
 if (problems.length) {

@@ -1,0 +1,108 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AppCard from '../../components/AppCard.astro';
+import AppTile from '../../components/AppTile.astro';
+import { apps, type FreeApp } from '../../data/apps';
+import { APP_SAFETY_MESSAGE, buildAppJsonLd, getOfficialLinks, getRelatedApps } from '../../lib/apps';
+import { SITE } from '../../lib/seo';
+import { BadgeCheck, Check, Download, ExternalLink, Info, ShieldAlert } from 'lucide-astro';
+
+export function getStaticPaths() {
+  return apps.map((app) => ({ params: { slug: app.slug }, props: { app } }));
+}
+const { app } = Astro.props as { app: FreeApp };
+const links = getOfficialLinks(app);
+const related = getRelatedApps(app);
+const jsonLd = buildAppJsonLd(app, SITE.baseUrl);
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', SITE.baseUrl).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Free Apps', item: new URL('/apps', SITE.baseUrl).toString() },
+    { '@type': 'ListItem', position: 3, name: app.name, item: new URL(`/apps/${app.slug}`, SITE.baseUrl).toString() },
+  ],
+};
+const metaDescription = `${app.tagline}. ${app.name} is a free and open source Android app (${app.licenseName}) — get it safely from official sources like Google Play and F-Droid.`;
+---
+<MainLayout title={`${app.name} — Free & Open Source App`} description={metaDescription} path={`/apps/${app.slug}`}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+  <Breadcrumb items={[{label:'Home',href:'/'},{label:'Free Apps',href:'/apps'},{label:app.name}]} />
+
+  <section class="mt-4 rounded-[1.6rem] border p-6 sm:p-8" style="border-color:var(--tn-border);background:var(--tn-surface)">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
+      <AppTile name={app.name} size="lg" />
+      <div class="min-w-0">
+        <p class="tn-eyebrow">{app.category}</p>
+        <h1 class="mt-1 text-3xl font-bold leading-tight sm:text-4xl">{app.name}</h1>
+        <p class="mt-2 text-lg" style="color:var(--tn-muted)">{app.tagline}</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide" style="background:var(--tn-tint);color:var(--tn-link)"><BadgeCheck size={13} aria-hidden="true" /> {app.licenseLabel} · {app.licenseName}</span>
+          <span class="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide" style="background:var(--tn-tint);color:var(--tn-link)">Free — $0</span>
+          <span class="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide" style="background:var(--tn-tint);color:var(--tn-link)">Android</span>
+        </div>
+      </div>
+    </div>
+    <div class="mt-6 space-y-4 leading-relaxed" style="color:var(--tn-text)">
+      {app.description.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-5">
+    <section aria-label={`Key features of ${app.name}`} class="rounded-2xl border p-6 sm:p-7 lg:col-span-3" style="border-color:var(--tn-border);background:var(--tn-surface)">
+      <h2 class="text-xl font-bold">Key features</h2>
+      <ul class="mt-4 space-y-3">
+        {app.features.map((f) => (
+          <li class="flex items-start gap-2.5 text-sm leading-relaxed">
+            <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full" style="background:var(--tn-tint);color:var(--tn-link)"><Check size={12} aria-hidden="true" /></span>
+            <span>{f}</span>
+          </li>
+        ))}
+      </ul>
+      <dl class="mt-6 grid grid-cols-3 gap-3 border-t pt-5 text-center" style="border-color:var(--tn-border)">
+        <div><dt class="text-xs font-semibold uppercase tracking-wide" style="color:var(--tn-muted)">Price</dt><dd class="mt-1 font-bold">Free</dd></div>
+        <div><dt class="text-xs font-semibold uppercase tracking-wide" style="color:var(--tn-muted)">Licence</dt><dd class="mt-1 font-bold">{app.licenseName}</dd></div>
+        <div><dt class="text-xs font-semibold uppercase tracking-wide" style="color:var(--tn-muted)">Platform</dt><dd class="mt-1 font-bold">Android</dd></div>
+      </dl>
+    </section>
+
+    <section aria-label={`Download ${app.name}`} class="rounded-2xl border p-6 sm:p-7 lg:col-span-2" style="border-color:var(--tn-border);background:var(--tn-surface)">
+      <h2 class="flex items-center gap-2 text-xl font-bold"><Download size={20} style="color:var(--tn-link)" aria-hidden="true" /> Get {app.name}</h2>
+      <p class="mt-2 text-sm" style="color:var(--tn-muted)">Only from official sources. ToolNest does not host APK files.</p>
+      <div class="mt-4 flex flex-col gap-2.5">
+        {links.map((l) => (
+          <a href={l.url} data-download-link data-link-kind={l.kind} target="_blank" rel="nofollow noopener noreferrer"
+             class={l.kind === 'site' ? 'tn-btn-secondary justify-center' : 'tn-btn justify-center'}>
+            {l.label} <ExternalLink size={15} aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+      {app.installNote && (
+        <p class="mt-4 flex items-start gap-2 text-sm leading-relaxed" style="color:var(--tn-muted)">
+          <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> <span>{app.installNote}</span>
+        </p>
+      )}
+      <aside class="mt-5 rounded-xl border p-4" style="border-color:var(--tn-border);background:var(--tn-tint)" aria-label="Download safety">
+        <h3 class="flex items-center gap-2 text-sm font-bold"><ShieldAlert size={16} style="color:var(--tn-link)" aria-hidden="true" /> Stay safe</h3>
+        <p class="mt-1.5 text-sm leading-relaxed" style="color:var(--tn-muted)">{APP_SAFETY_MESSAGE}</p>
+      </aside>
+    </section>
+  </div>
+
+  {related.length > 0 && (
+    <section aria-label="Related free apps" class="py-10">
+      <div class="tn-section-head">
+        <div>
+          <p class="tn-eyebrow">Keep exploring</p>
+          <h2 class="mt-1 text-2xl font-bold">Related Free Apps</h2>
+        </div>
+        <a href="/apps" class="text-sm font-semibold hover:underline underline-offset-4" style="color:var(--tn-link)">View all free apps</a>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((r) => <AppCard app={r} />)}
+      </div>
+    </section>
+  )}
+</MainLayout>

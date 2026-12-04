@@ -177,6 +177,40 @@ try {
   record('17. News sitemap + RSS XML served', smRes.ok() && smText.includes('xmlns:news') && rssRes.ok() && rssText.includes('<rss version="2.0"') && rssText.includes('<item>'),
     `sitemap status=${smRes.status()}, news entries=${(smText.match(/<news:news>/g) ?? []).length}, rss status=${rssRes.status()}, rss items=${(rssText.match(/<item>/g) ?? []).length}`);
 
+  // 18. Free Apps listing + category filter
+  await page.goto(BASE + '/apps/', { waitUntil: 'networkidle' });
+  const appCards = await page.locator('[data-app-card]').count();
+  await page.click('[data-app-filter][data-category="Media"]');
+  const visibleApps = await page.locator('[data-app-card]:visible').count();
+  const visibleAppCats = await page.locator('[data-app-card]:visible').evaluateAll((els) => [...new Set(els.map((e) => e.dataset.category))]);
+  record('18. Free Apps listing + Media filter', appCards === 12 && visibleApps === 2 && visibleAppCats.length === 1 && visibleAppCats[0] === 'Media',
+    `cards=${appCards}, after filter visible=${visibleApps}, categories=${JSON.stringify(visibleAppCats)}`);
+
+  // 19. App detail: official download links only + safety box + schema
+  await page.goto(BASE + '/apps/vlc/', { waitUntil: 'networkidle' });
+  const dlInfo = await page.evaluate(() => {
+    const allowed = new Set(['play.google.com', 'f-droid.org', 'www.videolan.org', 'www.mozilla.org', 'signal.org', 'k9mail.app', 'www.keepassdx.com', 'getaegis.app', 'antennapod.org', 'osmand.net', 'kdeconnect.kde.org', 'syncthing.net', 'termux.dev']);
+    const links = [...document.querySelectorAll('a[data-download-link]')];
+    return {
+      count: links.length,
+      badHosts: links.map((a) => new URL(a.href).hostname).filter((h) => !allowed.has(h)),
+      relsOk: links.every((a) => (a.getAttribute('rel') ?? '').includes('nofollow')),
+    };
+  });
+  const safetyVisible = await page.locator('aside[aria-label="Download safety"]').isVisible();
+  const safetyText = (await page.textContent('aside[aria-label="Download safety"]')) ?? '';
+  const appLdTypes = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => { try { return JSON.parse(s.textContent)['@type']; } catch { return 'INVALID'; } }));
+  record('19. VLC page: official links only + safety box + SoftwareApplication LD',
+    dlInfo.count === 3 && dlInfo.badHosts.length === 0 && dlInfo.relsOk && safetyVisible && safetyText.includes('modded APKs can contain malware') && appLdTypes.includes('SoftwareApplication'),
+    `links=${dlInfo.count}, bad hosts=${JSON.stringify(dlInfo.badHosts)}, rel ok=${dlInfo.relsOk}, safety=${safetyVisible}, ld=${JSON.stringify(appLdTypes)}`);
+
+  // 20. Search finds free apps
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.fill('#tool-search', 'firefox');
+  await page.waitForSelector('#tool-search-results a[data-search-link]', { timeout: 5000 });
+  const appHref = await page.getAttribute('#tool-search-results a[data-search-link]', 'href');
+  record('20. Search "firefox" → app page first', appHref === '/apps/firefox', `first href = ${appHref}`);
+
   // ---- fixture PNG generated in-browser ----
   const fixturePage = await ctx.newPage();
   await fixturePage.goto(BASE + '/', { waitUntil: 'domcontentloaded' });

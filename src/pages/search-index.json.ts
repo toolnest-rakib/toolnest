@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { tools } from '../data/tools';
 import { getCategory } from '../data/categories';
+import { apps } from '../data/apps';
 
 export const prerender = true;
 
@@ -28,7 +29,17 @@ export const GET: APIRoute = async () => {
       keywords: a.data.tags,
       url: `/news/${a.id}`,
     }));
-  return new Response(JSON.stringify([...toolItems, ...newsItems]), {
+  const appItems = apps.map((a) => ({
+    type: 'app' as const,
+    slug: a.slug,
+    name: a.name,
+    category: 'apps',
+    categoryName: `Free Apps · ${a.category}`,
+    description: a.tagline,
+    keywords: a.keywords,
+    url: `/apps/${a.slug}`,
+  }));
+  return new Response(JSON.stringify([...toolItems, ...newsItems, ...appItems]), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
 };
